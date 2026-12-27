@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Music：可视化音乐播放器，支持 Chrome、Mac 和 iPhone</title>
+<meta name="description" content="Daily Music 把正在播放的歌变成眼前的画面，带有十种视觉效果和同步歌词。Chrome 版免费使用，Mac 和 iPhone 版即将推出。">
+<link rel="canonical" href="https://349736934.github.io/dailymusic/zh/">
+<link rel="alternate" hreflang="en" href="https://349736934.github.io/dailymusic/">
+<link rel="alternate" hreflang="zh-CN" href="https://349736934.github.io/dailymusic/zh/">
+<link rel="alternate" hreflang="x-default" href="https://349736934.github.io/dailymusic/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Daily Music">
+<meta property="og:title" content="Daily Music：可视化音乐播放器，支持 Chrome、Mac 和 iPhone">
+<meta property="og:description" content="Daily Music 把正在播放的歌变成眼前的画面，带有十种视觉效果和同步歌词。Chrome 版免费使用，Mac 和 iPhone 版即将推出。">
+<meta property="og:url" content="https://349736934.github.io/dailymusic/zh/">
+<meta property="og:image" content="https://349736934.github.io/dailymusic/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Daily Music", "alternateName": ["MineRadio Local", "DailyMusic"], "applicationCategory": "MultimediaApplication", "operatingSystem": "Chrome", "description": "Daily Music 把正在播放的歌变成眼前的画面，带有十种视觉效果和同步歌词。Chrome 版免费使用，Mac 和 iPhone 版即将推出。", "url": "https://349736934.github.io/dailymusic/zh/", "image": "https://349736934.github.io/dailymusic/img/share.jpg", "inLanguage": ["en", "zh-CN"], "license": "https://www.gnu.org/licenses/gpl-3.0.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "installUrl": "https://chromewebstore.google.com/detail/mineradio-local/ebedknclnfgfbfdbcefeaoebaaokffah"}</script>
+<link rel="icon" href="../img/icon.png">
+<style>
+@font-face{font-family:Onest;src:url(../fonts/onest.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:dark;--ink:#fff;--soft:#ffffffad;--edge:#ffffff26;--sung:#d5d9de;
+--tint:linear-gradient(180deg,#ffffff1f,#ffffff0d);--frost:blur(28px) saturate(.6) brightness(.8)}
+*{box-sizing:border-box;min-width:0}html{background:#000}
+body{margin:0;color:var(--ink);font:400 17px/1.55 Onest,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0;font-weight:inherit}h2{font-weight:600;font-size:clamp(32px,4.4vw,54px);line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
+h2:lang(zh){letter-spacing:0;word-break:keep-all;overflow-wrap:anywhere}a{color:inherit}button{font:inherit;color:inherit}
+.glass{background:var(--tint);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);box-shadow:inset 0 0 0 1px var(--edge),inset 0 1px 0 #ffffff4d}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;border-radius:25px;background:#fff;color:#0b0c0e;font-weight:600;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--sung)}.btn[aria-disabled=true]{background:#ffffff1c;color:#ffffffc4;box-shadow:inset 0 0 0 1px var(--edge)}
+:focus-visible{outline:3px solid var(--sung);outline-offset:3px}[hidden]{display:none!important}
+#bg{position:fixed;inset:0;z-index:-1;overflow:hidden}#bg>*{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;opacity:0;transition:opacity .7s}#bg>.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+
+<style>
+header{position:fixed;z-index:5;top:14px;left:50%;translate:-50%;width:min(1180px,calc(100% - 28px));height:60px;display:flex;align-items:center;gap:28px;padding:0 6px 0 22px;border-radius:30px}
+header>a:first-child{display:flex;align-items:center;gap:11px;font-weight:600;text-decoration:none;white-space:nowrap}header img{height:21px;width:auto}
+header nav{display:flex;gap:26px;margin-left:auto}header nav a{font-size:16px;text-decoration:none;color:var(--soft);padding:12px 0}header nav a:hover{color:#fff}
+#lang{height:44px;border:0;background:none;color:var(--soft);cursor:pointer;font-size:16px;white-space:nowrap}#lang:hover{color:#fff}header .btn{min-height:48px;padding:0 22px;font-size:16px}
+@media(max-width:800px){header nav{display:none}#lang{margin-left:auto}header{gap:10px;padding-left:18px}}
+</style>
+<header class="glass">
+  <a href="#top"><img src="../img/dm.png" alt="" width="27" height="18">Daily Music</a>
+  <nav><a href="#effects" data-zh="视觉效果" data-en="Effects">视觉效果</a><a href="#app" data-zh="应用功能" data-en="The app">应用功能</a><a href="#faq" data-zh="常见问题" data-en="Questions">常见问题</a></nav>
+  <button id="lang" type="button">简体中文</button>
+  <a class="btn" href="#download" data-zh="下载" data-en="Download">下载</a>
+</header>
+
+<style>
+#top{height:100svh;min-height:620px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:90px 14px 26px;text-align:center}
+.mark{position:relative;width:min(74vw,600px,78svh);aspect-ratio:1629/1074;margin:auto}
+.mark i{position:absolute;inset:0;background:linear-gradient(165deg,#ffffff8c,#ffffff2e 55%,#ffffff4d);-webkit-backdrop-filter:blur(14px) saturate(.7) brightness(1.5);backdrop-filter:blur(14px) saturate(.7) brightness(1.5);-webkit-mask:url(../img/dm.png) center/100% 100%;mask:url(../img/dm.png) center/100% 100%}
+.mark img{position:absolute;inset:0;width:100%;height:100%}
+.dock{width:min(940px,100%);display:flex;align-items:center;gap:18px;padding:14px 14px 14px 18px;border-radius:40px;text-align:left}
+.dock>img{width:58px;height:58px;border-radius:15px}.dock div{flex:1}.dock h1{font-weight:600;font-size:21px;line-height:1.25}.dock p{color:var(--soft);font-size:16px;line-height:1.4}
+@media(max-width:720px){.dock{flex-wrap:wrap;border-radius:32px;padding:16px}.dock div{flex:1 1 60%}.dock .btn{flex:1 1 100%}.dock{gap:12px 16px}}
+</style>
+<section id="top">
+  <div class="mark"><i></i><img src="../img/dm-rim.png" alt=""></div>
+  <div class="dock glass"><img src="../img/cover.jpg" alt="">
+    <div><h1>Daily Music</h1><p data-zh="把正在播放的歌，变成画面。" data-en="Watch the song you&#x27;re playing.">把正在播放的歌，变成画面。</p></div>
+    <a class="btn" data-link="chrome" data-zh="添加到 Chrome" data-en="Add to Chrome">添加到 Chrome</a>
+    <a class="btn" data-link="mac" data-on="Download for Mac" data-on-zh="下载 Mac 版" data-zh="Mac 版即将推出" data-en="Mac app coming soon">Mac 版即将推出</a>
+  </div>
+</section>
+
+<style>
+#effects{position:relative}#effects .pin{position:sticky;top:0;height:100svh;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:96px max(24px,calc(50vw - 590px)) 30px;pointer-events:none}
+.pin>*{pointer-events:auto}.say{--frost:blur(28px) saturate(.6) brightness(.5);flex:0 0 370px;max-width:100%;padding:26px 28px 28px;border-radius:30px}
+.say h2{font-size:clamp(28px,3vw,38px)}.say p{margin-top:10px;color:#ffffffd6}.say small{display:block;margin-top:14px;font-size:15px;color:var(--soft)}
+.rail{display:flex;gap:2px;padding:8px;border-radius:26px;overflow-x:auto;scrollbar-width:none}.rail button{flex:none;padding:4px;border:0;border-radius:18px;background:none;cursor:pointer}
+.rail img{display:block;width:60px;height:46px;border-radius:14px;object-fit:cover;opacity:.72}.rail button:hover img,.rail [aria-current=true] img{opacity:1}.rail [aria-current=true]{background:#fff}
+#effects i{display:block;height:85svh}
+@media(max-width:800px){#effects .pin{flex-direction:column;align-items:stretch;justify-content:flex-end;gap:10px;padding:90px 14px 14px}.say{flex:none;width:100%;padding:20px 22px}}
+</style>
+<section id="effects"><div class="pin">
+  <div class="say glass" aria-live="polite"><h2 id="fxn"></h2><p id="fxd"></p><small id="fxc"></small></div>
+  <div class="rail glass" id="rail"></div>
+</div></section>
+
+<style>
+.sheet{position:relative;border-radius:44px 44px 0 0;--frost:blur(46px) saturate(.4) brightness(.62);background:linear-gradient(180deg,#ffffff24,#ffffff12 700px),#07080a80}
+.sheet::before{content:"";position:absolute;inset:0;border-radius:inherit;opacity:.13;mix-blend-mode:overlay;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.2 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+.sheet>*{position:relative;width:min(1180px,calc(100% - 40px));margin:0 auto}
+#app{padding-top:clamp(64px,9vw,120px)}#app>h2{max-width:17ch}
+.shot{margin:44px 0 0}.shot img{display:block;width:100%;height:auto;border-radius:24px;box-shadow:0 0 0 1px var(--edge),0 40px 90px #00000070}
+.feat{display:grid;grid-template-columns:5fr 6fr;gap:40px 72px;align-items:center;margin-top:84px}.feat img{display:block;width:100%;height:auto;border-radius:24px;box-shadow:0 0 0 1px var(--edge),0 30px 70px #00000060}
+.feat h3{font-weight:600;font-size:21px;line-height:1.3}.feat p{color:var(--soft);margin-top:5px;max-width:58ch}.feat li+li{margin-top:26px}.feat ul{list-style:none;margin:0;padding:0}
+@media(max-width:860px){.feat{grid-template-columns:1fr;margin-top:56px}.shot{overflow-x:auto;border-radius:20px}.shot img{width:760px;max-width:none}}
+#download{padding-top:clamp(84px,11vw,150px)}
+.get{margin-top:36px;border-radius:32px;background:#ffffff14;box-shadow:inset 0 0 0 1px var(--edge),inset 0 1px 0 #ffffff40;padding:8px 32px}
+.get div{display:grid;grid-template-columns:150px 1fr auto;gap:8px 28px;align-items:center;padding:24px 0}.get div+div{box-shadow:0 -1px 0 #ffffff1f}
+.get h3{font-weight:600;font-size:25px}.get p{color:var(--soft)}.get .btn{min-width:190px}
+@media(max-width:720px){.get{padding:4px 22px}.get div{grid-template-columns:1fr}.get .btn{margin-top:8px}}
+#faq{padding-top:clamp(84px,11vw,150px);display:grid;grid-template-columns:1fr 2fr;gap:28px 60px}
+details{box-shadow:0 1px 0 #ffffff24}summary{display:flex;justify-content:space-between;gap:20px;padding:20px 0;font-weight:600;font-size:18px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:11px;height:11px;margin:6px 6px 0;border:solid #ffffffb0;border-width:0 2px 2px 0;rotate:45deg;transition:rotate .2s}details[open] summary::after{rotate:-135deg;translate:0 5px}
+details p{color:var(--soft);padding:0 40px 24px 0;max-width:66ch}@media(max-width:800px){#faq{grid-template-columns:1fr}}
+footer{padding:clamp(84px,11vw,150px) 0 40px}footer .hd{display:flex;flex-wrap:wrap;align-items:center;gap:14px 30px;padding-bottom:30px;box-shadow:0 1px 0 #ffffff24}
+footer .hd img{height:34px;width:auto}footer .hd a{padding:10px 0;color:var(--soft)}footer .hd a:first-of-type{margin-left:auto}footer a:hover{color:#fff}
+.cr{columns:2;column-gap:60px;padding:32px 0;font-size:15px;color:var(--soft)}.cr section{break-inside:avoid;padding-bottom:26px}.cr h3{font-weight:600;color:#fff;font-size:16px;margin-bottom:5px}.cr p+p{margin-top:9px}
+footer .c{font-size:15px}@media(max-width:760px){.cr{columns:1}footer .hd a:first-of-type{margin-left:0}footer .hd img{width:auto;margin-right:100%}}
+</style>
+<div class="sheet glass">
+<section id="app">
+  <h2 data-zh="你的音乐，放在玻璃后面" data-en="Your music, behind glass">你的音乐，放在玻璃后面</h2>
+  <div class="shot"><img src="../img/home.jpg" width="1440" height="900" loading="lazy" alt="Daily Music's home screen, with the current song, today's listening, and the library"></div>
+  <div class="feat">
+    <ul>
+      <li><h3 data-zh="播放自己的文件" data-en="Play your own files">播放自己的文件</h3><p data-zh="导入歌曲或整个文件夹。音乐只保存在你的电脑上。" data-en="Import songs or a whole folder. They stay on your computer.">导入歌曲或整个文件夹。音乐只保存在你的电脑上。</p></li>
+      <li><h3 data-zh="在 Mac 上播放 Apple Music" data-en="Play Apple Music on the Mac">在 Mac 上播放 Apple Music</h3><p data-zh="从顶部搜索栏搜索整个曲库，直接在 Daily Music 里播放。需要 Apple Music 订阅。" data-en="Search the whole catalogue from the top bar and play it inside Daily Music. You&#x27;ll need an Apple Music subscription.">从顶部搜索栏搜索整个曲库，直接在 Daily Music 里播放。需要 Apple Music 订阅。</p></li>
+      <li><h3 data-zh="画面跟着真实节拍" data-en="Visuals on the real beat">画面跟着真实节拍</h3><p data-zh="Mac 版可以分析正在播放的声音，让 Apple Music 的歌也能带动画面。声音不会被录制。" data-en="The Mac app can listen to what&#x27;s playing, so Apple Music songs move the picture too. Nothing is recorded.">Mac 版可以分析正在播放的声音，让 Apple Music 的歌也能带动画面。声音不会被录制。</p></li>
+      <li><h3 data-zh="没有歌词？自动生成" data-en="No lyrics? It writes them">没有歌词？自动生成</h3><p data-zh="在你的设备上为中文和英文歌曲生成字幕，不上传音频。自动字幕可能有误。" data-en="Captions for English and Mandarin songs are made on your own device, without uploading the audio. They can contain mistakes.">在你的设备上为中文和英文歌曲生成字幕，不上传音频。自动字幕可能有误。</p></li>
+      <li><h3 data-zh="用 Google 备份" data-en="Back up with Google">用 Google 备份</h3><p data-zh="Chrome 版可以把歌单和视觉设置同步到你自己的 Google 云端硬盘。" data-en="The Chrome version can sync your playlists and visual settings through your own Google Drive.">Chrome 版可以把歌单和视觉设置同步到你自己的 Google 云端硬盘。</p></li>
+    </ul>
+    <div><img src="../img/controls.jpg" width="880" height="900" loading="lazy" alt="The visual controls panel open beside an effect"></div>
+  </div>
+</section>
+
+<section id="download">
+  <h2 data-zh="下载 Daily Music" data-en="Get Daily Music">下载 Daily Music</h2>
+  <div class="get">
+    <div><h3>Chrome</h3><p data-zh="在浏览器里播放自己的文件，适用于任何电脑。商店中的名称是 MineRadio Local。" data-en="Your own files, in the browser on any computer. It&#x27;s listed in the store as MineRadio Local.">在浏览器里播放自己的文件，适用于任何电脑。商店中的名称是 MineRadio Local。</p><a class="btn" data-link="chrome" data-zh="添加到 Chrome" data-en="Add to Chrome">添加到 Chrome</a></div>
+    <div><h3>Mac</h3><p data-zh="Apple Music、自己的文件和全部视觉效果。需要 macOS 14 或更新版本。" data-en="Apple Music, your own files and every effect. Needs macOS 14 or later.">Apple Music、自己的文件和全部视觉效果。需要 macOS 14 或更新版本。</p><a class="btn" data-link="mac" data-on="Download for Mac" data-on-zh="下载 Mac 版" data-zh="即将推出" data-en="Coming soon">即将推出</a></div>
+    <div><h3>iPhone</h3><p data-zh="把同样的画面和歌词带在身上。" data-en="The same visuals and lyrics, in your hand.">把同样的画面和歌词带在身上。</p><a class="btn" data-link="iphone" data-on="Open the App Store" data-on-zh="前往 App Store" data-zh="即将推出" data-en="Coming soon">即将推出</a></div>
+  </div>
+</section>
+
+<section id="faq">
+  <h2 data-zh="常见问题" data-en="Questions">常见问题</h2>
+  <div>
+    <details open><summary data-zh="要钱吗？" data-en="Does it cost anything?">要钱吗？</summary><p data-zh="Daily Music 免费，没有广告。Apple Music 歌曲需要你自己的订阅。" data-en="Daily Music is free and has no ads. Apple Music songs need your own subscription.">Daily Music 免费，没有广告。Apple Music 歌曲需要你自己的订阅。</p></details>
+    <details><summary data-zh="自带歌曲吗？" data-en="Does it come with songs?">自带歌曲吗？</summary><p data-zh="不带。你可以导入自己的文件，或在 Mac 上连接 Apple Music。" data-en="No. Import your own files, or connect Apple Music on the Mac.">不带。你可以导入自己的文件，或在 Mac 上连接 Apple Music。</p></details>
+    <details><summary data-zh="能用 Spotify、汽水音乐或网易云音乐吗？" data-en="Can I use Spotify, Qishui or NetEase?">能用 Spotify、汽水音乐或网易云音乐吗？</summary><p data-zh="还不行。每个平台都要先批准接入，批准后才会开放。" data-en="Not yet. Each service has to approve it first, and it&#x27;ll be turned on when they do.">还不行。每个平台都要先批准接入，批准后才会开放。</p></details>
+    <details><summary data-zh="歌词从哪里来？" data-en="Where do the lyrics come from?">歌词从哪里来？</summary><p data-zh="来自歌曲文件本身、社区歌词库 LRCLIB，或在你的设备上自动生成的字幕。" data-en="From the song file itself, from the community database LRCLIB, or from captions made on your device.">来自歌曲文件本身、社区歌词库 LRCLIB，或在你的设备上自动生成的字幕。</p></details>
+    <details><summary data-zh="会收集我的数据吗？" data-en="Do you collect my data?">会收集我的数据吗？</summary><p data-zh="不会。没有统计，也没有追踪。你的音乐不会被上传。" data-en="No. There are no analytics and no tracking, and your music isn&#x27;t uploaded.">不会。没有统计，也没有追踪。你的音乐不会被上传。</p></details>
+    <details><summary data-zh="需要帮助？" data-en="Need help?">需要帮助？</summary><p><span data-zh="有问题、发现错误或想提建议，请发邮件至" data-en="For questions, bugs or ideas, email">有问题、发现错误或想提建议，请发邮件至</span> <a href="mailto:A349736934a@gmail.com">A349736934a@gmail.com</a><span data-zh="，或查看" data-en=", or see the">，或查看</span> <a data-link="support" data-zh="支持页面" data-en="support page">支持页面</a>.</p></details>
+    <details><summary data-zh="页面里播放的是什么歌？" data-en="What&#x27;s the song on this page?">页面里播放的是什么歌？</summary><p data-zh="《Harbour Lights》，为这个网站原创的示例歌曲，封面和歌词也是原创。页面不会发出声音，背景画面由 Daily Music 自己的代码实时绘制。" data-en="“Harbour Lights”, a sample song made for this site, with its own cover and lyrics. You can&#x27;t hear it, but Daily Music&#x27;s own code is drawing it live behind this page.">《Harbour Lights》，为这个网站原创的示例歌曲，封面和歌词也是原创。页面不会发出声音，背景画面由 Daily Music 自己的代码实时绘制。</p></details>
+  </div>
+</section>
+
+<footer id="credits">
+  <div class="hd"><img src="../img/dm.png" alt="Daily Music" width="52" height="34"><a data-link="support" data-zh="支持" data-en="Support">支持</a><a data-link="privacy" data-zh="隐私政策" data-en="Privacy policy">隐私政策</a><a href="#top" data-zh="回到顶部" data-en="Back to top">回到顶部</a></div>
+  <div class="cr">
+    <section><h3 data-zh="基于 MineRadio" data-en="Built on MineRadio">基于 MineRadio</h3>
+      <p data-zh="Daily Music 是开源播放器 MineRadio 的修改版。MineRadio 版权所有 © 2026 XxHuberrr。粒子视觉、歌词舞台和 3D 歌单架大多来自该项目。感谢 emily 对早期视觉和 Emily Cover 效果的贡献。" data-en="Daily Music is a modified version of the open source player MineRadio, © 2026 XxHuberrr. Most of the particle visuals, the lyric stage and the 3D playlist shelf come from that project. Thanks to emily for the early visual ideas and the Emily Cover effect.">Daily Music 是开源播放器 MineRadio 的修改版。MineRadio 版权所有 © 2026 XxHuberrr。粒子视觉、歌词舞台和 3D 歌单架大多来自该项目。感谢 emily 对早期视觉和 Emily Cover 效果的贡献。</p>
+      <p data-zh="MineRadio 的名称、MR 标志和原创设计归其作者所有。" data-en="The MineRadio name, MR logo and original design belong to their creators.">MineRadio 的名称、MR 标志和原创设计归其作者所有。</p></section>
+    <section><h3 data-zh="许可证" data-en="Licence">许可证</h3>
+      <p data-zh="Daily Music 播放器依据 GNU 通用公共许可证第 3 版（GPL-3.0）发布。" data-en="The Daily Music player is released under the GNU General Public License, version 3.">Daily Music 播放器依据 GNU 通用公共许可证第 3 版（GPL-3.0）发布。</p>
+      <p><a href="https://www.gnu.org/licenses/gpl-3.0.html" data-zh="阅读 GPL-3.0" data-en="Read the GPL-3.0">阅读 GPL-3.0</a> &nbsp; <a href="https://github.com/XxHuberrr/Mineradio" data-zh="MineRadio 源代码" data-en="MineRadio source">MineRadio 源代码</a> &nbsp; <a href="../live/LICENSE.txt" data-zh="本页所用代码的许可证" data-en="Licence for the code on this page">本页所用代码的许可证</a> <span data-opt="source" hidden>&nbsp; <a data-zh="Daily Music 源代码" data-en="Daily Music source">Daily Music 源代码</a></span></p></section>
+    <section><h3 data-zh="效果作者" data-en="Effect authors">效果作者</h3>
+      <p data-zh="Requiem：YUI7W。Sonic Topography：Ajin。Sonic Workshop：CmzYa。Christmas Galaxy：Daily Music。" data-en="Requiem by YUI7W. Sonic Topography by Ajin. Sonic Workshop by CmzYa. Christmas Galaxy by Daily Music.">Requiem：YUI7W。Sonic Topography：Ajin。Sonic Workshop：CmzYa。Christmas Galaxy：Daily Music。</p></section>
+    <section><h3 data-zh="开源组件" data-en="Open source parts">开源组件</h3>
+      <p data-zh="Three.js、GSAP、music-tempo、music-metadata、Transformers.js、ONNX Runtime Web 和 Whisper。同步歌词来自 LRCLIB。各组件保留自己的许可证。本网站使用 Onest 字体（SIL OFL 1.1）。" data-en="Three.js, GSAP, music-tempo, music-metadata, Transformers.js, ONNX Runtime Web and Whisper. Synced lyrics from LRCLIB. Each keeps its own licence. This site is set in Onest, under the SIL Open Font License 1.1.">Three.js、GSAP、music-tempo、music-metadata、Transformers.js、ONNX Runtime Web 和 Whisper。同步歌词来自 LRCLIB。各组件保留自己的许可证。本网站使用 Onest 字体（SIL OFL 1.1）。</p></section>
+    <section><h3 data-zh="音乐版权" data-en="Music rights">音乐版权</h3>
+      <p data-zh="歌曲、封面和歌词归各自的权利人所有。Daily Music 不出售也不分发音乐。" data-en="Songs, artwork and lyrics belong to their owners. Daily Music doesn&#x27;t sell or give out music.">歌曲、封面和歌词归各自的权利人所有。Daily Music 不出售也不分发音乐。</p></section>
+    <section><h3 data-zh="商标" data-en="Trademarks">商标</h3>
+      <p data-zh="Apple、Apple Music、App Store、iPhone、Mac 和 macOS 是 Apple Inc. 的商标。Google、Chrome 和 Google 云端硬盘是 Google LLC 的商标。Spotify 是 Spotify AB 的商标。其他名称归各自所有者所有。Daily Music 是独立应用，与上述公司没有关联，也未获其背书。" data-en="Apple, Apple Music, App Store, iPhone, Mac and macOS are trademarks of Apple Inc. Google, Chrome and Google Drive are trademarks of Google LLC. Spotify is a trademark of Spotify AB. Other names belong to their owners. Daily Music is independent, and isn&#x27;t affiliated with or endorsed by any of them.">Apple、Apple Music、App Store、iPhone、Mac 和 macOS 是 Apple Inc. 的商标。Google、Chrome 和 Google 云端硬盘是 Google LLC 的商标。Spotify 是 Spotify AB 的商标。其他名称归各自所有者所有。Daily Music 是独立应用，与上述公司没有关联，也未获其背书。</p></section>
+  </div>
+  <p class="c">© 2026 YAN CHAO ZHUANG</p>
+</footer>
+</div>
+
+<script>
+{
+/* ===== Your links. Paste a URL between the quotes and its button turns on. ===== */
+const LINKS={
+  mac:'',
+  chrome:'https://chromewebstore.google.com/detail/mineradio-local/ebedknclnfgfbfdbcefeaoebaaokffah',
+  iphone:'',
+  support:'../support.html',
+  privacy:'../privacy.html',
+  source:''   // public repository with Daily Music's source code
+};
+/* ===== The ten effects: file, name, line, author ===== */
+const FX=[
+ ['cover','Emily Cover','专辑封面','The album cover breaks into thousands of points and ripples with the song.','专辑封面散成成千上万个光点，随歌曲起伏。','Early design with emily','早期设计：emily'],
+ ['tree','Christmas Galaxy','圣诞星河','A tree of golden lights grows from a star, and the lyrics wind around it.','金色的树从一颗星里长出来，歌词绕着它盘旋。','By Daily Music','作者：Daily Music'],
+ ['planet','Planet','星球','A soft-edged world that changes shape as the music gets louder.','一颗柔软的星球，音乐越响，形状变化越大。'],
+ ['topography','Sonic Topography','音域回响','Each block is a piece of the sound. Bass lifts the middle and the beat rolls outward.','每一个方块都是声音的一部分。低音抬起中央，节拍向外扩散。','By Ajin','作者：Ajin'],
+ ['tunnel','Tunnel','滚筒','You fly through the song, and the walls bend on the beat.','在歌曲里穿行，四壁随节拍弯曲。'],
+ ['vinyl','Vinyl','唱片','The cover becomes the label of a slowly turning record.','封面变成唱片中央的标签，缓缓转动。'],
+ ['skull','Requiem','安魂','A skull drawn in dust, for the heavier songs.','用尘埃画出的头骨，留给更沉重的歌。','By YUI7W','作者：YUI7W'],
+ ['workshop','Sonic Workshop','音域回响 · 创意工坊','A wide plain that rises and falls with the sound.','一片宽阔的平原，随声音起伏。','By CmzYa','作者：CmzYa'],
+ ['galaxy','Galaxy','星河','A quiet drift of stars behind the words.','歌词背后，一片安静流动的星。'],
+ ['void','Void','虚空','No particles at all. Only the lyrics, over your own picture or video.','没有粒子，只有歌词。背景可以换成你自己的图片或视频。']
+];
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,tall=matchMedia('(max-aspect-ratio:4/5)');
+for(const a of $$('[data-link]')){const u=LINKS[a.dataset.link];if(u){a.href=u;if(a.dataset.on){a.textContent=a.dataset.onZh;a.dataset.en=a.dataset.on;a.dataset.zh=a.dataset.onZh}}else a.setAttribute('aria-disabled','true')}
+for(const e of $$('[data-opt]')){const u=LINKS[e.dataset.opt];if(u){e.hidden=false;$('a',e).href=u}}
+
+/* background stage: Daily Music's visual engine runs in live/app, stills stand in until it's ready */
+const ID={hero:0,cover:0,tree:'tree',planet:2,topography:7,tunnel:1,vinyl:4,skull:6,workshop:8,galaxy:5,void:3};
+const bg=$('#bg'),made={};let now='',live=null,ready=false,timer=0;
+const src=n=>`../fx/${n}${tall.matches?'-tall':''}.jpg`;
+function layer(n){if(!made[n]){const e=made[n]=new Image;e.alt='';e.src=src(n);bg.prepend(e)}return made[n]}
+const tell=m=>ready&&live.contentWindow.postMessage(m,'*');
+const send=()=>tell({dm:'fx',id:ID[now],lyrics:now!=='hero'});
+function show(n){if(n===now)return;now=n;
+  if(ready){clearTimeout(timer);timer=setTimeout(send,140);return}
+  const e=layer(n);requestAnimationFrame(()=>{for(const k in made)made[k].classList.toggle('on',made[k]===e)})}
+tall.addEventListener('change',()=>{for(const k in made)made[k].src=src(k)});
+let held=false,rest=0;function hold(v){if(v===held)return;held=v;clearTimeout(rest);if(v)rest=setTimeout(()=>tell({dm:'hold',on:true}),3500);else tell({dm:'hold',on:false})}
+const gl=(()=>{try{return !!document.createElement('canvas').getContext('webgl')}catch{return false}})();
+if(gl&&!still)addEventListener('load',()=>{live=document.createElement('iframe');live.title='Daily Music visuals';live.tabIndex=-1;live.style.pointerEvents='none';live.src='../live/app/index.html';bg.append(live)});
+addEventListener('message',e=>{if(!live||e.source!==live.contentWindow||e.data?.dm!=='ready'||ready)return;ready=true;send();setTimeout(()=>{live.classList.add('on');if(held){held=false;hold(true)}},1800)});
+
+/* effects walk-through */
+const box=$('#effects'),rail=$('#rail');let step=-1,zh=false;
+rail.innerHTML=FX.map(f=>`<button type="button"><img src="../fx/${f[0]}-s.jpg" alt="" width="60" height="46"></button>`).join('');
+box.insertAdjacentHTML('beforeend',FX.slice(1).map(()=>'<i></i>').join(''));
+const R=$$('button',rail);
+function say(){const f=FX[Math.max(0,step)];$('#fxn').textContent=zh?f[2]:f[1];$('#fxd').textContent=zh?f[4]:f[3];const c=(zh?f[6]:f[5])||'';$('#fxc').textContent=c;$('#fxc').hidden=!c}
+function pick(i){if(i===step)return;step=i;say();R.forEach((b,k)=>b.setAttribute('aria-current',k===i));if(rail.scrollWidth>rail.clientWidth)rail.scrollTo({left:R[i].offsetLeft-rail.clientWidth/2+36,behavior:'smooth'});if(FX[i+1]&&!ready)layer(FX[i+1][0])}
+R.forEach((b,i)=>b.onclick=()=>{const h=innerHeight*.85;scrollTo({top:box.offsetTop+h*i+4,behavior:'instant'})});
+function onScroll(){const y=scrollY,h=innerHeight,top=box.offsetTop,end=top+box.offsetHeight;
+  if(y<top-h*.45){hold(false);show('hero');if(step<0)pick(0);return}
+  const i=Math.min(FX.length-1,Math.max(0,Math.floor((y-top)/(h*.85)+.12)));
+  if(y<end-h*.5){hold(false);pick(i);show(FX[i][0]);return}
+  show('topography');hold(true)}
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);
+
+/* language */
+const T=$$('[data-zh]'),lang=$('#lang');for(const e of T)e.dataset.en??=e.textContent;
+function setLang(v){zh=v;document.documentElement.lang=v?'zh-CN':'en';for(const e of T)e.textContent=v?e.dataset.zh:e.dataset.en;R.forEach((b,i)=>{b.title=FX[i][v?2:1];b.setAttribute('aria-label',b.title)});lang.textContent=v?'English':'简体中文';say();try{localStorage.setItem('dm-lang',v?'zh':'en')}catch{}}
+let s='';try{s=localStorage.getItem('dm-lang')||''}catch{}
+lang.onclick=()=>setLang(!zh);setLang(true);onScroll();
+}
+</script>
+</body>
+</html>

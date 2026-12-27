@@ -1,0 +1,37 @@
+# MineRadio Local notices
+
+MineRadio Local 1.5.3 is a browser edition of MineRadio. Copyright (C) 2026
+XxHuberrr. This distribution is licensed under GPL-3.0-only; see `LICENSE`.
+
+The extension preserves the upstream MineRadio renderer, interface, lyrics,
+queue, playlists, nine visual presets, and User FX system. Chrome-specific local
+storage, durable tombstones, optional Google Drive app data sync, captions,
+bilingual UI, lyrics resolution, and provider-boundary changes are part of the
+corresponding source distribution. Audio files are never uploaded or synced.
+
+Bundled third-party components retain their own notices and licenses, including
+Three.js, GSAP, music-tempo, music-metadata dependencies, Transformers.js, ONNX
+Runtime Web, the revision-pinned Whisper model, and Sonic Workshop resources.
+
+Local music remains local. The optional official NetEase integration can contact
+only a configured MineRadio HTTPS gateway after user action and permission. It
+does not embed an unofficial NetEase API, NetEase developer private key, Qishui
+networking, remote executable code, analytics, or ads.
+Official NetEase full-track playback is unavailable and disabled pending
+explicit approval and live verification. Qishui Music, Kugou Music, and QQ
+Music are zero-network Coming Soon entries.
+
+The source also contains a separately gated Spotify provider and gateway built
+against Spotify's official Accounts and Web API contracts. Spotify is a
+trademark of Spotify AB; Daily Music/MineRadio is not affiliated with or
+endorsed by Spotify. The integration requests only four documented read-only
+profile/library/playlist scopes, preserves Spotify attribution/links, uses no
+client secret, and keeps access/refresh tokens outside the extension. Spotify
+playback, audio, lyrics, downloads, writes, email, follows, SDK code, and remote
+scripts are not included. Production capability remains off until real account
+and packaged-extension QA passes.
+
+MineRadio name, MR logo, original interface design, particle visuals, and
+cinematic camera expression belong to their respective creator(s), as described
+in the source notices. Emily is credited by the upstream project as a
+co-creator/inspiration for the early visual foundation and `emily` preset.

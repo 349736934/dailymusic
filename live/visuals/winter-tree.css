@@ -1,0 +1,12 @@
+/* Daily Music: Christmas Galaxy (圣诞星河), one more visual preset. It draws in the 3D stage's place,
+   behind the usual screen, and never takes touches itself: the stage stays on top, see-through,
+   so a tap still shows the buttons again and a pinch still zooms, as with every other visual. */
+#dm-tree-layer { position: fixed; inset: 0; z-index: 1; display: block; width: 100%; height: 100%;
+  pointer-events: none; opacity: 0; visibility: hidden; background: #030407;
+  transition: opacity .6s ease, visibility 0s linear .6s; }
+html.dm-tree-visual #dm-tree-layer { opacity: 1; visibility: visible; transition: opacity .6s ease; }
+html.dm-tree-visual #canvas-container { opacity: 0 !important; }
+html.dm-tree-visual #stage-lyrics { visibility: hidden !important; }
+/* The stage idles while the tree draws (the app's deep-sleep power mode), but it must stay
+   touchable: deep sleep hides it outright, which stopped drags from turning the tree. */
+html.dm-tree-visual body.render-deep-sleep #canvas-container { visibility: visible !important; opacity: 0 !important; }
