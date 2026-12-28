@@ -30,7 +30,8 @@ h1,h2,h3,p{margin:0;font-weight:inherit}h2{font-weight:600;font-size:clamp(32px,
 h2:lang(zh){letter-spacing:0;word-break:keep-all;overflow-wrap:anywhere}a{color:inherit}button{font:inherit;color:inherit}
 .glass{background:var(--tint);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);box-shadow:inset 0 0 0 1px var(--edge),inset 0 1px 0 #ffffff4d}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;border-radius:25px;background:#fff;color:#0b0c0e;font-weight:600;text-decoration:none;white-space:nowrap}
-.btn:hover{background:var(--sung)}.btn[aria-disabled=true]{background:#ffffff1c;color:#ffffffc4;box-shadow:inset 0 0 0 1px var(--edge)}
+.btn:hover{background:var(--sung)}.btn.alt{background:#ffffff1f;color:#fff;box-shadow:inset 0 0 0 1px #ffffff40}.btn.alt:hover{background:#ffffff36}
+.phone .dock [data-link=chrome]{display:none}.phone .dock .alt{background:#fff;color:#0b0c0e}.btn[aria-disabled=true]{background:#ffffff1c;color:#ffffffc4;box-shadow:inset 0 0 0 1px var(--edge)}
 :focus-visible{outline:3px solid var(--sung);outline-offset:3px}[hidden]{display:none!important}
 #bg{position:fixed;inset:0;z-index:-1;overflow:hidden}#bg>*{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;opacity:0;transition:opacity .7s}#bg>.on{opacity:1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -48,26 +49,28 @@ header nav{display:flex;gap:26px;margin-left:auto}header nav a{font-size:16px;te
 </style>
 <header class="glass">
   <a href="#top"><img src="img/dm.png" alt="" width="27" height="18">Daily Music</a>
-  <nav><a href="#effects" data-zh="视觉效果">Effects</a><a href="#app" data-zh="应用功能">The app</a><a href="#faq" data-zh="常见问题">Questions</a></nav>
+  <nav><a href="#effects" data-zh="视觉效果">Effects</a><a href="#app" data-zh="应用功能">The app</a><a href="web/index.html" data-zh="网页版">Web version</a><a href="#faq" data-zh="常见问题">Questions</a></nav>
   <button id="lang" type="button">简体中文</button>
   <a class="btn" href="#download" data-zh="下载">Download</a>
 </header>
 
 <style>
 #top{height:100svh;min-height:620px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:90px 14px 26px;text-align:center}
-.mark{position:relative;width:min(74vw,600px,78svh);aspect-ratio:1629/1074;margin:auto}
+.mark{position:relative;width:min(66vw,470px,58svh);aspect-ratio:1629/1074;margin:auto auto 0}
+#top h1{margin:clamp(22px,4svh,44px) auto auto;max-width:16ch;font-weight:600;font-size:clamp(34px,5.2vw,66px);line-height:1.04;letter-spacing:-.035em;text-wrap:balance}#top h1:lang(zh){letter-spacing:0;max-width:none}
 .mark i{position:absolute;inset:0;background:linear-gradient(165deg,#ffffff8c,#ffffff2e 55%,#ffffff4d);-webkit-backdrop-filter:blur(14px) saturate(.7) brightness(1.5);backdrop-filter:blur(14px) saturate(.7) brightness(1.5);-webkit-mask:url(img/dm.png) center/100% 100%;mask:url(img/dm.png) center/100% 100%}
 .mark img{position:absolute;inset:0;width:100%;height:100%}
 .dock{width:min(940px,100%);display:flex;align-items:center;gap:18px;padding:14px 14px 14px 18px;border-radius:40px;text-align:left}
-.dock>img{width:58px;height:58px;border-radius:15px}.dock div{flex:1}.dock h1{font-weight:600;font-size:21px;line-height:1.25}.dock p{color:var(--soft);font-size:16px;line-height:1.4}
+.dock>img{width:58px;height:58px;border-radius:15px}.dock div{flex:1}.dock b{display:block;font-weight:600;font-size:21px;line-height:1.25}.dock p{color:var(--soft);font-size:16px;line-height:1.4}
 @media(max-width:720px){.dock{flex-wrap:wrap;border-radius:32px;padding:16px}.dock div{flex:1 1 60%}.dock .btn{flex:1 1 100%}.dock{gap:12px 16px}}
 </style>
 <section id="top">
   <div class="mark"><i></i><img src="img/dm-rim.png" alt=""></div>
+  <h1 data-zh="你的音乐，长这样">See what your music looks like</h1>
   <div class="dock glass"><img src="img/cover.jpg" alt="">
-    <div><h1>Daily Music</h1><p data-zh="把正在播放的歌，变成画面。">Watch the song you're playing.</p></div>
+    <div><b>Daily Music</b><p data-zh="免费，没有广告">Free, with no ads</p></div>
     <a class="btn" data-link="chrome" data-zh="添加到 Chrome">Add to Chrome</a>
-    <a class="btn" data-link="mac" data-on="Download for Mac" data-on-zh="下载 Mac 版" data-zh="Mac 版即将推出">Mac app coming soon</a>
+    <a class="btn alt" href="web/index.html" data-zh="打开网页版">Try it in your browser</a>
   </div>
 </section>
 
@@ -90,15 +93,24 @@ header nav{display:flex;gap:26px;margin-left:auto}header nav a{font-size:16px;te
 .sheet::before{content:"";position:absolute;inset:0;border-radius:inherit;opacity:.13;mix-blend-mode:overlay;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.2 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
 .sheet>*{position:relative;width:min(1180px,calc(100% - 40px));margin:0 auto}
 #app{padding-top:clamp(64px,9vw,120px)}#app>h2{max-width:17ch}
-.shot{margin:44px 0 0}.shot img{display:block;width:100%;height:auto;border-radius:24px;box-shadow:0 0 0 1px var(--edge),0 40px 90px #00000070}
-.feat{display:grid;grid-template-columns:5fr 6fr;gap:40px 72px;align-items:center;margin-top:84px}.feat img{display:block;width:100%;height:auto;border-radius:24px;box-shadow:0 0 0 1px var(--edge),0 30px 70px #00000060}
-.feat h3{font-weight:600;font-size:21px;line-height:1.3}.feat p{color:var(--soft);margin-top:5px;max-width:58ch}.feat li+li{margin-top:26px}.feat ul{list-style:none;margin:0;padding:0}
-@media(max-width:860px){.feat{grid-template-columns:1fr;margin-top:56px}.shot{overflow-x:auto;border-radius:20px}.shot img{width:760px;max-width:none}}
+.tour{display:flex;gap:18px;margin:44px calc(50% - 50vw) 0;padding:0 calc(50vw - 50%) 6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-padding:0 calc(50vw - 50%)}
+.tour figure{flex:0 0 min(960px,86%);margin:0;scroll-snap-align:center}.tour img{display:block;width:100%;height:auto;border-radius:24px;box-shadow:0 0 0 1px var(--edge),0 30px 70px #00000066}
+.tour figcaption{margin-top:18px;max-width:56ch;color:var(--soft)}.tour figcaption b{display:block;color:#fff;font-weight:600;font-size:21px}
+.turn{display:flex;gap:10px;margin-top:22px}.turn button{width:52px;height:52px;border:0;border-radius:26px;background:#ffffff1c;box-shadow:inset 0 0 0 1px var(--edge);cursor:pointer;display:grid;place-items:center}.turn button:hover{background:#ffffff33}.turn button:disabled{opacity:.35;cursor:default}
+.turn i{width:11px;height:11px;border:solid #fff;border-width:2px 2px 0 0;rotate:45deg;translate:-2px 0}.turn button:first-child i{rotate:-135deg;translate:2px 0}
+.feat{margin-top:84px}.feat ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 72px}.feat small{display:block;margin-top:7px;font-size:15px;color:#ffffff8c}
+@media(max-width:760px){.feat ul{grid-template-columns:minmax(0,1fr)}.feat{margin-top:56px}.tour{gap:12px}.tour figure{flex-basis:92%}.tour img{aspect-ratio:4/3.4;object-fit:cover;object-position:62% 50%}}
+.feat h3{font-weight:600;font-size:21px;line-height:1.3}.feat p{color:var(--soft);margin-top:5px;max-width:58ch}.feat ul{list-style:none;margin:0;padding:0}
+
 #download{padding-top:clamp(84px,11vw,150px)}
 .get{margin-top:36px;border-radius:32px;background:#ffffff14;box-shadow:inset 0 0 0 1px var(--edge),inset 0 1px 0 #ffffff40;padding:8px 32px}
 .get div{display:grid;grid-template-columns:150px 1fr auto;gap:8px 28px;align-items:center;padding:24px 0}.get div+div{box-shadow:0 -1px 0 #ffffff1f}
-.get h3{font-weight:600;font-size:25px}.get p{color:var(--soft)}.get .btn{min-width:190px}
+.get h3{font-weight:600;font-size:25px}.get em{display:none;width:fit-content;margin-top:8px;padding:3px 12px;border-radius:14px;background:#ffffff26;font-style:normal;font-size:14px;font-weight:500}.desk .get .c em,.phone .get .w em{display:block}.get p{color:var(--soft)}.get .btn{min-width:190px}
 @media(max-width:720px){.get{padding:4px 22px}.get div{grid-template-columns:1fr}.get .btn{margin-top:8px}}
+.more{padding-top:clamp(84px,11vw,150px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:60px 72px}.more h2{font-size:clamp(28px,3.2vw,40px);margin-bottom:28px}
+.more ol{margin:0;padding:0;list-style:none;counter-reset:n}.more ol li{counter-increment:n;position:relative;padding:0 0 26px 60px}.more ol li::before{content:counter(n);position:absolute;left:0;top:0;width:40px;height:40px;border-radius:20px;display:grid;place-items:center;background:#ffffff1c;box-shadow:inset 0 0 0 1px var(--edge);font-weight:600}
+.more b{display:block;font-weight:600;font-size:19px}.more p,.more li span{color:var(--soft)}.more kbd{font:500 15px Onest,sans-serif;padding:2px 8px;border-radius:7px;background:#ffffff24;color:#fff;white-space:nowrap}.more article+article{margin-top:28px}
+@media(max-width:760px){.more{grid-template-columns:minmax(0,1fr)}}
 #faq{padding-top:clamp(84px,11vw,150px);display:grid;grid-template-columns:1fr 2fr;gap:28px 60px}
 details{box-shadow:0 1px 0 #ffffff24}summary{display:flex;justify-content:space-between;gap:20px;padding:20px 0;font-weight:600;font-size:18px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
 summary::after{content:"";flex:none;width:11px;height:11px;margin:6px 6px 0;border:solid #ffffffb0;border-width:0 2px 2px 0;rotate:45deg;transition:rotate .2s}details[open] summary::after{rotate:-135deg;translate:0 5px}
@@ -111,43 +123,63 @@ footer .c{font-size:15px}@media(max-width:760px){.cr{columns:1}footer .hd a:firs
 <div class="sheet glass">
 <section id="app">
   <h2 data-zh="你的音乐，放在玻璃后面">Your music, behind glass</h2>
-  <div class="shot"><img src="img/home.jpg" width="1440" height="900" loading="lazy" alt="Daily Music's home screen, with the current song, today's listening, and the library"></div>
+  <div class="tour" id="tour" tabindex="0" role="group" aria-label="Pictures of the app">
+    <figure><img src="img/app-home.jpg" data-zh-src="img/app-home-zh.jpg" width="1440" height="900" loading="lazy" alt="Home"><figcaption><b data-zh="首页">Home</b><span data-zh="接着上次继续听，随机播放音乐库，或按专辑和歌手浏览。">Pick up where you stopped, shuffle your library, or browse albums and artists.</span></figcaption></figure>
+    <figure><img src="img/app-player.jpg" data-zh-src="img/app-player-zh.jpg" width="1440" height="900" loading="lazy" alt="Full-screen lyrics"><figcaption><b data-zh="全屏歌词">Full-screen lyrics</b><span data-zh="唱到哪里，哪里逐字亮起。控制栏会自动收起，需要时再出现。">The line being sung lights up word by word. The controls slide away until you need them.</span></figcaption></figure>
+    <figure><img src="img/app-shelf.jpg" data-zh-src="img/app-shelf-zh.jpg" width="1440" height="900" loading="lazy" alt="The 3D shelf"><figcaption><b data-zh="3D 歌单架">The 3D shelf</b><span data-zh="播放队列像一叠唱片立在旁边。滚动浏览，点一下就播放。">Your queue stands beside the music like a stack of records. Scroll through it and tap one.</span></figcaption></figure>
+    <figure><img src="img/app-controls.jpg" data-zh-src="img/app-controls-zh.jpg" width="1440" height="900" loading="lazy" alt="Visuals panel"><figcaption><b data-zh="视觉控制台">Visuals panel</b><span data-zh="边听边换效果，再调整大小、速度、层次和颜色。">Switch effects while a song plays, then change the size, speed, depth and colour.</span></figcaption></figure>
+    <figure><img src="img/app-lyrics.jpg" data-zh-src="img/app-lyrics-zh.jpg" width="1440" height="900" loading="lazy" alt="Lyric settings"><figcaption><b data-zh="歌词设置">Lyric settings</b><span data-zh="显示一行或十行，加上翻译，选择大小、字体和动态。">Show one line or ten, add a translation, and choose the size, font and motion.</span></figcaption></figure>
+  </div>
+  <div class="turn"><button type="button" id="prev" aria-label="Previous picture"><i></i></button><button type="button" id="next" aria-label="Next picture"><i></i></button></div>
   <div class="feat">
     <ul>
-      <li><h3 data-zh="播放自己的文件">Play your own files</h3><p data-zh="导入歌曲或整个文件夹。音乐只保存在你的电脑上。">Import songs or a whole folder. They stay on your computer.</p></li>
-      <li><h3 data-zh="在 Mac 上播放 Apple Music">Play Apple Music on the Mac</h3><p data-zh="从顶部搜索栏搜索整个曲库，直接在 Daily Music 里播放。需要 Apple Music 订阅。">Search the whole catalogue from the top bar and play it inside Daily Music. You'll need an Apple Music subscription.</p></li>
-      <li><h3 data-zh="画面跟着真实节拍">Visuals on the real beat</h3><p data-zh="Mac 版可以分析正在播放的声音，让 Apple Music 的歌也能带动画面。声音不会被录制。">The Mac app can listen to what's playing, so Apple Music songs move the picture too. Nothing is recorded.</p></li>
-      <li><h3 data-zh="没有歌词？自动生成">No lyrics? It writes them</h3><p data-zh="在你的设备上为中文和英文歌曲生成字幕，不上传音频。自动字幕可能有误。">Captions for English and Mandarin songs are made on your own device, without uploading the audio. They can contain mistakes.</p></li>
-      <li><h3 data-zh="用 Google 备份">Back up with Google</h3><p data-zh="Chrome 版可以把歌单和视觉设置同步到你自己的 Google 云端硬盘。">The Chrome version can sync your playlists and visual settings through your own Google Drive.</p></li>
+      <li><h3 data-zh="播放自己的文件">Play your own files</h3><p data-zh="导入歌曲或整个文件夹。音乐只保存在你的电脑上。">Import songs or a whole folder. They stay on your computer.</p><small data-zh="Chrome 与网页版">Chrome, and the web version</small></li>
+      <li><h3 data-zh="播放 Apple Music">Play Apple Music</h3><p data-zh="从顶部搜索栏搜索整个曲库，直接在 Daily Music 里播放。需要 Apple Music 订阅。">Search the whole catalogue from the top bar and play it inside Daily Music. You'll need an Apple Music subscription.</p><small data-zh="随 Mac 版推出">With the Mac app, coming soon</small></li>
+      <li><h3 data-zh="画面跟着真实节拍">Visuals on the real beat</h3><p data-zh="Mac 版可以分析正在播放的声音，让 Apple Music 的歌也能带动画面。声音不会被录制。">The app can listen to what your Mac is playing, so Apple Music songs move the picture too. Nothing is recorded.</p><small data-zh="随 Mac 版推出">With the Mac app, coming soon</small></li>
+      <li><h3 data-zh="没有歌词？自动生成">No lyrics? It writes them</h3><p data-zh="在你的设备上为中文和英文歌曲生成字幕，不上传音频。自动字幕可能有误。">Captions for English and Mandarin songs are made on your own device, without uploading the audio. They can contain mistakes.</p><small data-zh="Chrome">Chrome</small></li>
+      <li><h3 data-zh="用 Google 备份">Back up with Google</h3><p data-zh="把歌单和视觉设置同步到你自己的 Google 云端硬盘。">Sync your playlists and visual settings through your own Google Drive.</p><small data-zh="Chrome">Chrome</small></li>
     </ul>
-    <div><img src="img/controls.jpg" width="880" height="900" loading="lazy" alt="The visual controls panel open beside an effect"></div>
   </div>
 </section>
 
 <section id="download">
   <h2 data-zh="下载 Daily Music">Get Daily Music</h2>
   <div class="get">
-    <div><h3>Chrome</h3><p data-zh="在浏览器里播放自己的文件，适用于任何电脑。商店中的名称是 MineRadio Local。">Your own files, in the browser on any computer. It's listed in the store as MineRadio Local.</p><a class="btn" data-link="chrome" data-zh="添加到 Chrome">Add to Chrome</a></div>
+    <div class="c"><h3>Chrome</h3><p><span data-zh="在浏览器里播放自己的文件，带自动字幕和 Google 备份。商店中的名称是 MineRadio Local。">Your own files in the browser, with automatic captions and Google backup. It's listed in the store as MineRadio Local.</span><em data-zh="适合你的设备">Best for this device</em></p><a class="btn" data-link="chrome" data-zh="添加到 Chrome">Add to Chrome</a></div>
+    <div class="w"><h3 data-zh="网页版">Web version</h3><p><span data-zh="马上试用，不用安装，手机也可以。没有自动字幕和 Google 备份。">Try it right away with nothing to install, on a phone too. No automatic captions or Google backup.</span><em data-zh="适合你的设备">Best for this device</em></p><a class="btn alt" href="web/index.html" data-zh="打开网页版">Open web version</a></div>
     <div><h3>Mac</h3><p data-zh="Apple Music、自己的文件和全部视觉效果。需要 macOS 14 或更新版本。">Apple Music, your own files and every effect. Needs macOS 14 or later.</p><a class="btn" data-link="mac" data-on="Download for Mac" data-on-zh="下载 Mac 版" data-zh="即将推出">Coming soon</a></div>
+    <div><h3>Windows</h3><p data-zh="桌面版，播放自己的文件和全部视觉效果。">A desktop version for your own files, with every effect.</p><a class="btn" data-link="windows" data-on="Download for Windows" data-on-zh="下载 Windows 版" data-zh="即将推出">Coming soon</a></div>
     <div><h3>iPhone</h3><p data-zh="把同样的画面和歌词带在身上。">The same visuals and lyrics, in your hand.</p><a class="btn" data-link="iphone" data-on="Open the App Store" data-on-zh="前往 App Store" data-zh="即将推出">Coming soon</a></div>
   </div>
+</section>
+
+<section class="more">
+  <div id="install"><h2 data-zh="一分钟装好">Set up in a minute</h2>
+    <ol>
+      <li><b data-zh="添加到 Chrome">Add it to Chrome</b><span data-zh="在 Chrome 应用商店点击“添加至 Chrome”。">Choose “Add to Chrome” in the Chrome Web Store.</span></li>
+      <li><b data-zh="打开播放器">Open the player</b><span data-zh="点击工具栏上的 DM 图标，或按快捷键">Click the DM icon in the toolbar, or press</span> <kbd id="keys">Ctrl Shift M</kbd></li>
+      <li><b data-zh="导入你的歌">Bring in your songs</b><span data-zh="选择文件或整个文件夹，也可以直接拖进窗口。">Choose files or a whole folder, or drag them into the window.</span></li>
+    </ol></div>
+  <div id="news"><h2 data-zh="最近更新">What's new</h2>
+    <article><b data-zh="下一个 Chrome 版本">In the next Chrome update</b><p data-zh="圣诞星河：一棵由金色光点组成的树。现在就能在网页版里看到。">Christmas Galaxy, a tree made of golden lights. You can see it in the web version now.</p></article>
+    <article><b data-zh="1.5.3，2026 年 11 月 30 日">1.5.3, 30 November 2026</b><p data-zh="可选的在线同步歌词（来自 LRCLIB）、新的 DM 图标，以及更顺畅的开场动画。">Optional online synced lyrics from LRCLIB, the new DM icon, and a smoother opening.</p></article></div>
 </section>
 
 <section id="faq">
   <h2 data-zh="常见问题">Questions</h2>
   <div>
     <details open><summary data-zh="要钱吗？">Does it cost anything?</summary><p data-zh="Daily Music 免费，没有广告。Apple Music 歌曲需要你自己的订阅。">Daily Music is free and has no ads. Apple Music songs need your own subscription.</p></details>
-    <details><summary data-zh="自带歌曲吗？">Does it come with songs?</summary><p data-zh="不带。你可以导入自己的文件，或在 Mac 上连接 Apple Music。">No. Import your own files, or connect Apple Music on the Mac.</p></details>
+    <details><summary data-zh="自带歌曲吗？">Does it come with songs?</summary><p data-zh="不带。你可以导入自己的文件，Mac 版推出后还能连接 Apple Music。">No. You import your own files, and the Mac app will connect to Apple Music.</p></details>
     <details><summary data-zh="能用 Spotify、汽水音乐或网易云音乐吗？">Can I use Spotify, Qishui or NetEase?</summary><p data-zh="还不行。每个平台都要先批准接入，批准后才会开放。">Not yet. Each service has to approve it first, and it'll be turned on when they do.</p></details>
     <details><summary data-zh="歌词从哪里来？">Where do the lyrics come from?</summary><p data-zh="来自歌曲文件本身、社区歌词库 LRCLIB，或在你的设备上自动生成的字幕。">From the song file itself, from the community database LRCLIB, or from captions made on your device.</p></details>
-    <details><summary data-zh="会收集我的数据吗？">Do you collect my data?</summary><p data-zh="不会。没有统计，也没有追踪。你的音乐不会被上传。">No. There are no analytics and no tracking, and your music isn't uploaded.</p></details>
+    <details><summary data-zh="会收集我的数据吗？">Do you collect my data?</summary><p data-zh="不会。没有统计，也没有追踪。你的音乐不会被上传，在网页版里也只保存在你的浏览器中。">No. There are no analytics and no tracking. Your music isn't uploaded, and in the web version it stays in your own browser.</p></details>
     <details><summary data-zh="需要帮助？">Need help?</summary><p><span data-zh="有问题、发现错误或想提建议，请发邮件至">For questions, bugs or ideas, email</span> <a href="mailto:A349736934a@gmail.com">A349736934a@gmail.com</a><span data-zh="，或查看">, or see the</span> <a data-link="support" data-zh="支持页面">support page</a>.</p></details>
-    <details><summary data-zh="页面里播放的是什么歌？">What's the song on this page?</summary><p data-zh="《Harbour Lights》，为这个网站原创的示例歌曲，封面和歌词也是原创。页面不会发出声音，背景画面由 Daily Music 自己的代码实时绘制。">“Harbour Lights”, a sample song made for this site, with its own cover and lyrics. You can't hear it, but Daily Music's own code is drawing it live behind this page.</p></details>
+    <details><summary data-zh="页面里播放的是什么歌？">What's the song on this page?</summary><p data-zh="《Harbour Lights》，为这个网站原创的示例歌曲，封面和歌词也是原创。背景画面由 Daily Music 自己的代码实时绘制。想听的话，请打开网页版。">“Harbour Lights”, a sample song made for this site, with its own cover and lyrics. Daily Music's own code is drawing it live behind this page. Open the web version to hear it.</p></details>
   </div>
 </section>
 
 <footer id="credits">
-  <div class="hd"><img src="img/dm.png" alt="Daily Music" width="52" height="34"><a data-link="support" data-zh="支持">Support</a><a data-link="privacy" data-zh="隐私政策">Privacy policy</a><a href="#top" data-zh="回到顶部">Back to top</a></div>
+  <div class="hd"><img src="img/dm.png" alt="Daily Music" width="52" height="34"><a data-link="support" data-zh="支持">Support</a><a data-link="privacy" data-zh="隐私政策（Mac）">Privacy (Mac)</a><a data-link="privacyChrome" data-zh="隐私政策（Chrome）">Privacy (Chrome)</a><a href="#top" data-zh="回到顶部">Back to top</a></div>
   <div class="cr">
     <section><h3 data-zh="基于 MineRadio">Built on MineRadio</h3>
       <p data-zh="Daily Music 是开源播放器 MineRadio 的修改版。MineRadio 版权所有 © 2026 XxHuberrr。粒子视觉、歌词舞台和 3D 歌单架大多来自该项目。感谢 emily 对早期视觉和 Emily Cover 效果的贡献。">Daily Music is a modified version of the open source player MineRadio, © 2026 XxHuberrr. Most of the particle visuals, the lyric stage and the 3D playlist shelf come from that project. Thanks to emily for the early visual ideas and the Emily Cover effect.</p>
@@ -165,6 +197,7 @@ footer .c{font-size:15px}@media(max-width:760px){.cr{columns:1}footer .hd a:firs
       <p data-zh="Apple、Apple Music、App Store、iPhone、Mac 和 macOS 是 Apple Inc. 的商标。Google、Chrome 和 Google 云端硬盘是 Google LLC 的商标。Spotify 是 Spotify AB 的商标。其他名称归各自所有者所有。Daily Music 是独立应用，与上述公司没有关联，也未获其背书。">Apple, Apple Music, App Store, iPhone, Mac and macOS are trademarks of Apple Inc. Google, Chrome and Google Drive are trademarks of Google LLC. Spotify is a trademark of Spotify AB. Other names belong to their owners. Daily Music is independent, and isn't affiliated with or endorsed by any of them.</p></section>
   </div>
   <p class="c">© 2026 YAN CHAO ZHUANG</p>
+  <p class="c" style="color:var(--soft);margin-top:6px" data-zh="请只从本网站和 Chrome 应用商店获取 Daily Music。">Only get Daily Music from this site and the Chrome Web Store.</p>
 </footer>
 </div>
 
@@ -173,16 +206,18 @@ footer .c{font-size:15px}@media(max-width:760px){.cr{columns:1}footer .hd a:firs
 /* ===== Your links. Paste a URL between the quotes and its button turns on. ===== */
 const LINKS={
   mac:'',
+  windows:'',
   chrome:'https://chromewebstore.google.com/detail/mineradio-local/ebedknclnfgfbfdbcefeaoebaaokffah',
   iphone:'',
   support:'support.html',
   privacy:'privacy.html',
+  privacyChrome:'privacy-chrome.html',
   source:''   // public repository with Daily Music's source code
 };
 /* ===== The ten effects: file, name, line, author ===== */
 const FX=[
  ['cover','Emily Cover','专辑封面','The album cover breaks into thousands of points and ripples with the song.','专辑封面散成成千上万个光点，随歌曲起伏。','Early design with emily','早期设计：emily'],
- ['tree','Christmas Galaxy','圣诞星河','A tree of golden lights grows from a star, and the lyrics wind around it.','金色的树从一颗星里长出来，歌词绕着它盘旋。','By Daily Music','作者：Daily Music'],
+ ['tree','Christmas Galaxy','圣诞星河','A tree of golden lights grows from a star, and the lyrics wind around it.','金色的树从一颗星里长出来，歌词绕着它盘旋。','By Daily Music. In the web version now, and in the next Chrome update.','作者：Daily Music。网页版已可用，Chrome 版将在下次更新加入。'],
  ['planet','Planet','星球','A soft-edged world that changes shape as the music gets louder.','一颗柔软的星球，音乐越响，形状变化越大。'],
  ['topography','Sonic Topography','音域回响','Each block is a piece of the sound. Bass lifts the middle and the beat rolls outward.','每一个方块都是声音的一部分。低音抬起中央，节拍向外扩散。','By Ajin','作者：Ajin'],
  ['tunnel','Tunnel','滚筒','You fly through the song, and the walls bend on the beat.','在歌曲里穿行，四壁随节拍弯曲。'],
@@ -228,9 +263,21 @@ function onScroll(){const y=scrollY,h=innerHeight,top=box.offsetTop,end=top+box.
   show('topography');hold(true)}
 addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);
 
+/* app tour */
+const tour=$('#tour'),figs=$$('figure',tour),prev=$('#prev'),next=$('#next');
+const at=()=>{const m=tour.scrollLeft+tour.clientWidth/2;let b=0,d=1e9;figs.forEach((f,i)=>{const c=Math.abs(f.offsetLeft+f.offsetWidth/2-tour.offsetLeft-m);if(c<d){d=c;b=i}});return b};
+const go=i=>{const f=figs[Math.max(0,Math.min(figs.length-1,i))];tour.scrollTo({left:f.offsetLeft-tour.offsetLeft-(tour.clientWidth-f.offsetWidth)/2,behavior:still?'instant':'smooth'})};
+const ends=()=>{const i=at();prev.disabled=i===0;next.disabled=i===figs.length-1};
+prev.onclick=()=>go(at()-1);next.onclick=()=>go(at()+1);tour.addEventListener('scroll',ends,{passive:true});ends();
+tour.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(at()+(e.key==='ArrowRight'?1:-1))}});
+
+/* this device */
+const mac=/Mac/.test(navigator.platform),phone=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||(mac&&navigator.maxTouchPoints>1);
+document.documentElement.classList.add(phone?'phone':'desk');if(mac&&!phone)$('#keys').textContent='⌘ Shift M';
+
 /* language */
 const T=$$('[data-zh]'),lang=$('#lang');for(const e of T)e.dataset.en=e.textContent;
-function setLang(v){zh=v;document.documentElement.lang=v?'zh-CN':'en';for(const e of T)e.textContent=v?e.dataset.zh:e.dataset.en;R.forEach((b,i)=>{b.title=FX[i][v?2:1];b.setAttribute('aria-label',b.title)});lang.textContent=v?'English':'简体中文';say();try{localStorage.setItem('dm-lang',v?'zh':'en')}catch{}}
+function setLang(v){zh=v;document.documentElement.lang=v?'zh-CN':'en';for(const e of T)e.textContent=v?e.dataset.zh:e.dataset.en;for(const e of $$('[data-zh-src]')){e.dataset.enSrc??=e.getAttribute('src');const u=v?e.dataset.zhSrc:e.dataset.enSrc;if(e.getAttribute('src')!==u)e.src=u}for(const a of $$('a[href*="web/"]'))a.href=a.getAttribute('href').replace(/web\/.*/,'web/index.html'+(v?'?lang=zh':''));R.forEach((b,i)=>{b.title=FX[i][v?2:1];b.setAttribute('aria-label',b.title)});lang.textContent=v?'English':'简体中文';say();try{localStorage.setItem('dm-lang',v?'zh':'en')}catch{}}
 let s='';try{s=localStorage.getItem('dm-lang')||''}catch{}
 lang.onclick=()=>setLang(!zh);setLang(s?s==='zh':document.documentElement.lang.startsWith('zh'));onScroll();
 }

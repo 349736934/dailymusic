@@ -2,7 +2,7 @@
 /* Daily Music website: runs before the app's own code.
    The page shows the app's visual engine only, so there is no account, no library and no network. */
 (function (g) {
-  try { g.localStorage.setItem('mineradio-startup-fast-skip-v1', '1'); g.localStorage.removeItem('dm-visual-winter-tree'); } catch (_) {}
+  try { g.localStorage.setItem('mineradio-startup-fast-skip-v1', '1'); g.localStorage.setItem('mineradio-visual-guide-seen-v2', '1'); if (!/\/web\//.test(g.location.pathname)) g.localStorage.removeItem('dm-visual-winter-tree'); } catch (_) {}
   var json = function (o) { return new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json' } }); };
   var realFetch = g.fetch.bind(g);
   g.fetch = function (url, opts) {

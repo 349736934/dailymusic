@@ -18771,7 +18771,7 @@ async function analyzeMusicTempoInWorker(buffer, token) {
       worker.postMessage({
         mono: mono.buffer,
         sampleRate: buffer.sampleRate,
-        scriptUrl: new URL('vendor/music-tempo.min.js', location.href).href
+        scriptUrl: new URL('vendor/music-tempo.min.js', document.baseURI).href
       }, [mono.buffer]);
     });
   } catch (err) {
