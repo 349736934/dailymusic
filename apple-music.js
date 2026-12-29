@@ -149,16 +149,20 @@
     $('go').textContent = text[lang].go;
     $('signin').hidden = false;
     $('go').disabled = true; say('');
-    try { await start(); $('go').disabled = false; } catch (_) { say('off'); }
+    try { await start(); } catch (_) { say('off'); }
+    $('go').disabled = false; // also after a failure, so it can be tried again
     return {};
   }
   $('go').addEventListener('click', function () {
-    if (!music) return;
+    if (!music) { showSignIn({ lang: lang }); return; }
+    var done = false;
     $('go').disabled = true; say('wait');
+    // Closing Apple's window doesn't always report back, so the button comes back by itself.
+    setTimeout(function () { if (!done) $('go').disabled = false; }, 6000);
     music.authorize().then(function () {
-      say(''); $('signin').hidden = true; subscription = null;
+      done = true; say(''); $('signin').hidden = true; subscription = null;
       emit('appleMusic.account', {});
-    }, function () { say('no'); }).then(function () { $('go').disabled = false; });
+    }, function () { done = true; say('no'); }).then(function () { $('go').disabled = false; });
   });
 
   // ---------- Browsing ----------
@@ -310,7 +314,7 @@
     'appleMusic.localizedNames': localizedNames,
     'appleMusic.play': play,
     'appleMusic.pause': async function () { if (current) await music.pause(); return {}; },
-    'appleMusic.resume': async function () { if (current) await music.play(); return {}; },
+    'appleMusic.resume': async function () { try { if (current) await music.play(); } catch (error) { throw playError(error); } return {}; },
     'appleMusic.seek': async function (p) { if (current && current.indexOf('station:') !== 0) await music.seekToTime(Math.max(0, Number(p.time) || 0)); publish(); return {}; },
     'appleMusic.stop': stop
   };
