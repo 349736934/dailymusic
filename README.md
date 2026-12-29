@@ -9,6 +9,9 @@
 - Ten visual effects, including Christmas Galaxy, Planet, Tunnel and Vinyl
 - Full-screen synced lyrics that light up word by word
 - Plays MP3, FLAC, WAV, M4A, AAC, OGG and Opus files, and reads LRC lyrics
+- Signs in to Apple Music (web version now, Chrome extension from version 1.6)
+- Google sync in the Chrome extension saves every change to your own Google Drive
+- Spotify and NetEase Cloud Music: coming soon
 - Works offline as a Chrome extension, or online with nothing to install
 - No ads and no tracking
 
@@ -16,7 +19,7 @@
 
 ## Help and privacy
 
-[Support](https://349736934.github.io/dailymusic/support.html) | [Privacy (Chrome)](https://349736934.github.io/dailymusic/chrome-privacy.html) | [Privacy (Mac)](https://349736934.github.io/dailymusic/privacy.html)
+[Support](https://349736934.github.io/dailymusic/support.html) | [Privacy (Chrome)](https://349736934.github.io/dailymusic/chrome-privacy.html) | [Privacy (web version)](https://349736934.github.io/dailymusic/web-privacy.html) | [Privacy (Mac)](https://349736934.github.io/dailymusic/privacy.html)
 
 ## Credits and licence
 

@@ -1,0 +1,2002 @@
+:root {
+  color-scheme: dark;
+  /* "Daily" is wider than the desktop "Mine", so the intro animation needs extra room before "Music". */
+  --splash-word-gap: .18em;
+}
+
+html[data-mineradio-edition="local"] [data-desktop-only-control] {
+  display: none !important;
+}
+
+/* Chrome owns the window chrome. Keep MineRadio's immersive canvas and controls. */
+#desktop-titlebar .desktop-window-btn[data-window-action="minimize"],
+#desktop-titlebar .desktop-window-btn[data-window-action="close"],
+#user-btn,
+#user-capsule-hide-btn,
+#login-modal,
+#login-guide-canvas,
+#login-easter-unlock-cinematic,
+#login-easter-achievement,
+#trial-banner,
+#home-platform-recommend-mask,
+#tab-podcast,
+#podcast-pane,
+#gesture-hud,
+#hand-canvas,
+#cam-seg [data-cam="gesture"],
+#audio-input-bridge-row,
+[data-login-provider],
+[data-home-recommend-source],
+.spotify-guide-link {
+  display: none !important;
+}
+
+html[data-mineradio-edition="local"] #search-mode-tabs,
+html[data-mineradio-edition="local"] body.simple-mode #search-mode-tabs,
+html[data-mineradio-edition="local"] body.diy-mode #search-mode-tabs {
+  display: flex !important;
+  max-width: min(620px, calc(100vw - 132px));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+html[data-mineradio-edition="local"] #search-mode-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+#search-input {
+  min-width: 250px;
+}
+
+.mineradio-main-search-section + .mineradio-main-search-section {
+  border-top: 1px solid rgba(255, 255, 255, 0.075);
+}
+
+.mineradio-main-search-section > header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 38px;
+  padding: 0 16px;
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(11, 13, 17, 0.93);
+  backdrop-filter: blur(18px);
+}
+
+.mineradio-main-search-section > header strong {
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.mineradio-main-search-section > header span {
+  color: rgba(255, 255, 255, 0.38);
+  font-size: 10px;
+}
+
+.mineradio-main-search-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 42px;
+  padding: 8px 16px;
+  color: rgba(255, 255, 255, 0.48);
+  font-size: 11px;
+}
+
+.mineradio-main-search-status button {
+  flex: 0 0 auto;
+  min-height: 28px;
+  padding: 0 11px;
+  border: 1px solid rgba(211, 176, 103, 0.28);
+  border-radius: 999px;
+  color: rgba(240, 211, 150, 0.9);
+  background: rgba(211, 176, 103, 0.07);
+  cursor: pointer;
+}
+
+.mineradio-main-search-result {
+  padding: 0 12px 0 16px;
+}
+
+.mineradio-main-search-track {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  min-height: 60px;
+  padding: 8px 0;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
+}
+
+.mineradio-main-search-track:disabled {
+  cursor: default;
+  opacity: 0.64;
+}
+
+.mineradio-main-search-placeholder {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 7px;
+  background: linear-gradient(145deg, rgba(211, 176, 103, 0.16), rgba(122, 215, 194, 0.08));
+}
+
+.mineradio-main-search-result .search-result-info,
+.mineradio-main-search-result .search-result-title,
+.mineradio-main-search-result .search-result-meta {
+  display: block;
+}
+
+.mineradio-main-search-result .search-result-title .tag-source {
+  display: inline-flex;
+  margin-left: 7px;
+  vertical-align: middle;
+}
+
+@media (max-width: 720px) {
+  html[data-mineradio-edition="local"] #search-mode-tabs {
+    max-width: calc(100vw - 40px);
+  }
+
+  .mineradio-main-search-section > header,
+  .mineradio-main-search-status {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
+
+/* Single Visuals entry: the bottom-right button, visible in every mode. */
+html.simple-mode-preload body #fx-fab,
+html body.simple-mode #fx-fab,
+html.diy-mode-preload body #fx-fab,
+html body.diy-mode #fx-fab {
+  display: flex !important;
+}
+
+.mineradio-local-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 21px;
+  padding: 0 8px;
+  border: 1px solid rgba(122, 215, 194, 0.28);
+  border-radius: 999px;
+  color: rgba(167, 235, 220, 0.92);
+  background: rgba(45, 112, 99, 0.14);
+  font: 700 9px/1 var(--mineradio-ui-font);
+  letter-spacing: 0.12em;
+}
+
+.mineradio-language-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  background: rgba(8, 13, 17, 0.58);
+  backdrop-filter: blur(14px);
+}
+
+.mineradio-language-control button {
+  min-width: 36px;
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.62);
+  background: transparent;
+  font: 700 9px/1 var(--mineradio-ui-font);
+  cursor: pointer;
+}
+
+.mineradio-language-control button[aria-pressed="true"] {
+  color: #effffb;
+  background: rgba(122, 215, 194, 0.2);
+}
+
+.mineradio-language-control button:focus-visible {
+  outline: 2px solid rgba(122, 215, 194, 0.72);
+  outline-offset: 1px;
+}
+
+.mineradio-local-onboarding {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.mineradio-local-onboarding button,
+.local-playlist-toolbar button,
+.local-playlist-actions button {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+  padding: 9px 14px;
+  color: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.07);
+  cursor: pointer;
+}
+
+.mineradio-local-onboarding button.primary {
+  color: #07110f;
+  border-color: rgba(158, 238, 218, 0.8);
+  background: linear-gradient(135deg, #d9fff5, #7ad7c2);
+  font-weight: 800;
+}
+
+.mineradio-local-onboarding small {
+  flex-basis: 100%;
+  color: rgba(255, 255, 255, 0.46);
+}
+
+.local-playlist-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 4px 12px;
+}
+
+.local-playlist-toolbar span {
+  color: rgba(255, 255, 255, 0.48);
+  font-size: 11px;
+}
+
+.local-playlist-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.local-playlist-actions button {
+  padding: 5px 8px;
+  font-size: 10px;
+}
+
+.local-detail-actions {
+  display: flex;
+  gap: 3px;
+  opacity: 0.3;
+  transition: opacity 160ms ease;
+}
+
+.pl-detail-row:hover .local-detail-actions,
+.local-detail-actions:focus-within {
+  opacity: 1;
+}
+
+.local-detail-actions button {
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 7px;
+  color: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.05);
+  cursor: pointer;
+}
+
+.local-detail-actions button:disabled {
+  opacity: 0.22;
+  cursor: default;
+}
+
+.pl-card[data-playlist-provider="local"] {
+  gap: 10px;
+}
+
+.pl-card[data-playlist-provider="local"] .local-playlist-main {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: 10px;
+}
+
+.local-reconnect-notice {
+  margin: 8px 0 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(244, 210, 138, 0.2);
+  border-radius: 10px;
+  color: rgba(255, 235, 190, 0.78);
+  background: rgba(117, 83, 25, 0.12);
+  font-size: 11px;
+}
+
+.local-reconnect-notice button {
+  margin-left: 8px;
+  border: 0;
+  color: #f4d28a;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+}
+
+body.local-library-empty #empty-home .home-card[data-home-tone="library"] {
+  outline: 1px solid rgba(122, 215, 194, 0.38);
+  box-shadow: 0 0 38px rgba(72, 205, 175, 0.09);
+}
+
+.detail-chip.local-auto-caption {
+  border-color: rgba(122, 215, 194, 0.32);
+  color: rgba(177, 244, 228, 0.92);
+  background: rgba(72, 205, 175, 0.1);
+}
+
+#mineradio-account-entry {
+  display: inline-flex !important;
+  border-radius: 999px !important;
+  height: 30px;
+  align-items: center;
+  width: auto;
+  min-width: 78px;
+  padding: 0 14px;
+  border-color: rgba(226, 188, 121, 0.34);
+  color: rgba(255, 239, 207, 0.96);
+  background: linear-gradient(135deg, rgba(128, 67, 80, 0.24), rgba(226, 188, 121, 0.08));
+  font: 700 10px/1 var(--mineradio-ui-font);
+}
+
+.mineradio-account-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483060;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  background:
+    radial-gradient(circle at 9% 8%, rgba(105, 38, 52, 0.28), transparent 34%),
+    radial-gradient(circle at 95% 94%, rgba(25, 103, 101, 0.2), transparent 34%),
+    rgba(1, 4, 7, 0.88);
+  backdrop-filter: blur(24px);
+}
+
+.mineradio-account-modal[hidden] {
+  display: none !important;
+}
+
+.mineradio-account-panel {
+  width: min(720px, 96vw);
+  max-height: min(880px, 94vh);
+  overflow: auto;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 30px;
+  color: rgba(255, 255, 255, 0.92);
+  background:
+    linear-gradient(120deg, rgba(102, 53, 64, 0.23), transparent 35%),
+    linear-gradient(145deg, rgba(26, 27, 31, 0.98), rgba(4, 7, 10, 0.99));
+  box-shadow: 0 38px 130px rgba(0, 0, 0, 0.68), inset 0 1px rgba(255, 255, 255, 0.06);
+  animation: mineradio-account-arrive 220ms cubic-bezier(0.2, 0.76, 0.2, 1) both;
+}
+
+@keyframes mineradio-account-arrive {
+  from { opacity: 0; transform: translateY(12px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.mineradio-account-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 108px;
+  padding: 22px 30px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(90deg, rgba(126, 75, 87, 0.23), rgba(255, 255, 255, 0.025));
+}
+
+.login-workflow-intro {
+  display: grid;
+  gap: 5px;
+  padding: 18px 30px 2px;
+}
+
+.login-workflow-intro strong {
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+}
+
+.login-workflow-intro span {
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.login-node-graph {
+  position: relative;
+  display: grid;
+  width: max-content;
+  max-width: calc(100% - 44px);
+  grid-template-columns: 248px 168px;
+  grid-template-areas: "providers hub";
+  gap: 112px;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  padding: 18px 4px 24px;
+  overflow: visible;
+}
+
+.login-node-graph::before {
+  position: absolute;
+  z-index: 0;
+  top: 18px;
+  bottom: 24px;
+  left: calc(50% + 8px);
+  width: 1px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.16) 18%, rgba(226, 188, 121, 0.3) 50%, rgba(255, 255, 255, 0.12) 82%, transparent);
+  box-shadow: 0 0 24px rgba(226, 188, 121, 0.16);
+  content: "";
+  opacity: 0.58;
+  pointer-events: none;
+}
+
+.login-node-graph > *:not(.workflow-link-layer) {
+  position: relative;
+  z-index: 1;
+}
+
+.workflow-link-layer {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.workflow-link {
+  fill: none;
+  stroke: rgba(226, 188, 121, 0.42);
+  stroke-linecap: round;
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 7px rgba(226, 188, 121, 0.22));
+}
+
+.workflow-link.active {
+  stroke: rgba(255, 255, 255, 0.85);
+  filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.2));
+}
+
+/* A connected service keeps a solid white link even when its node is selected
+   (matches the Apple Music connection line). */
+.workflow-link.active.selected {
+  stroke: rgba(255, 255, 255, 0.95);
+  stroke-dasharray: none;
+  animation: none;
+}
+
+/* Pink dashed only while a connection is still being made. */
+.workflow-link.pending {
+  stroke: rgba(236, 110, 133, 0.78);
+  stroke-dasharray: 6 5;
+  animation: mineradio-login-link-flow 1.4s linear infinite;
+}
+
+.workflow-link.temp {
+  stroke: rgba(255, 232, 183, 0.9);
+  stroke-dasharray: 4 4;
+}
+
+@keyframes mineradio-login-link-flow {
+  to { stroke-dashoffset: -22; }
+}
+
+.login-node-providers {
+  display: grid;
+  grid-area: providers;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+}
+
+#mineradio-account-modal [data-login-provider] {
+  display: grid !important;
+}
+
+.login-provider-node,
+.login-node-hub,
+.login-mode-node {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  align-items: center;
+  overflow: visible;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.028);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+#mineradio-account-modal .login-provider-node {
+  min-height: 46px;
+  grid-template-columns: 35px minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 7px 14px 7px 8px;
+  border-color: rgba(255, 255, 255, 0.05);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.042), rgba(255, 255, 255, 0.014));
+  cursor: pointer;
+  text-align: left;
+  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+}
+
+.login-provider-node:hover,
+.login-provider-node.active,
+.login-provider-node.pending {
+  transform: translateX(3px);
+  border-color: rgba(219, 88, 111, 0.48);
+  color: #fff;
+  background: linear-gradient(90deg, rgba(146, 57, 74, 0.3), rgba(255, 255, 255, 0.018));
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22), inset 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.login-provider-node.connected {
+  border-color: rgba(72, 205, 175, 0.42);
+}
+
+.login-provider-node[data-connection-unavailable="true"] {
+  opacity: 0.62;
+}
+
+.mineradio-account-summary,
+.mineradio-account-presentation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.mineradio-account-summary[hidden] { display: none; }
+.mineradio-account-summary { max-width: min(40vw, 420px); }
+.mineradio-account-pill {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  max-width: 170px;
+  padding: 4px 9px 4px 4px;
+  border: 1px solid rgba(72, 205, 175, 0.32);
+  border-radius: 999px;
+  color: #eee;
+  background: rgba(17, 22, 23, 0.88);
+  cursor: pointer;
+}
+.mineradio-account-pill { cursor: default; pointer-events: none; user-select: none; }
+.mineradio-account-pill > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mineradio-account-pill .provider-logo { width: 24px; height: 24px; font-size: 9px; }
+/* Signed-in services show only their round logo; the name stays for screen readers. */
+.mineradio-account-pill { position: relative; max-width: none; padding: 0; border: 0; background: none; }
+.mineradio-account-pill .provider-logo {
+  width: 34px; height: 34px; font-size: 11px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 6px 18px rgba(0, 0, 0, .32);
+}
+.mineradio-account-pill > span:last-child {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+.mineradio-account-presentation { margin: 8px 0; }
+.mineradio-account-presentation .mineradio-account-action { min-height: 30px; padding: 6px 10px; font-size: 11px; }
+.mineradio-account-presentation [aria-pressed="true"] { border-color: rgba(72, 205, 175, 0.5); }
+.mineradio-account-modal button:focus-visible,
+.mineradio-account-pill:focus-visible { outline: 2px solid #e4c58c; outline-offset: 3px; }
+@media (max-width: 520px) {
+  .mineradio-account-summary { max-width: 32vw; }
+  .mineradio-account-pill { max-width: 100px; }
+}
+
+.provider-logo,
+.login-node-orb {
+  display: inline-flex;
+  width: 31px;
+  height: 31px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  color: #fff;
+  background: rgba(226, 188, 121, 0.13);
+  box-shadow: 0 0 14px rgba(226, 188, 121, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.provider-logo.google { background: rgba(74, 139, 247, 0.24); }
+.provider-logo.netease { background: rgba(220, 55, 73, 0.25); }
+.provider-logo.spotify { background: rgba(30, 215, 96, 0.19); }
+.provider-logo.apple-music { background: rgba(250, 45, 72, 0.22); }
+.provider-logo.qishui { background: rgba(35, 214, 199, 0.18); }
+
+.login-provider-copy {
+  display: block;
+  min-width: 0;
+}
+
+.login-provider-copy strong,
+.login-node-copy b,
+.login-mode-node b {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.login-provider-copy small,
+.login-node-copy small,
+.login-mode-node small {
+  display: block;
+  min-width: 0;
+  margin-top: 2px;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 9.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.login-provider-state-badge {
+  padding: 4px 7px;
+  border: 1px solid rgba(226, 188, 121, 0.24);
+  border-radius: 999px;
+  color: rgba(240, 205, 139, 0.82);
+  font-size: 8px;
+  font-weight: 800;
+}
+
+.login-node-hub {
+  min-height: 128px;
+  grid-area: hub;
+  grid-template-columns: 37px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 9px 10px;
+  align-content: center;
+  padding: 13px;
+  border-color: rgba(255, 255, 255, 0.1);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.018) 58%, rgba(226, 188, 121, 0.03));
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.18), 0 0 22px rgba(226, 188, 121, 0.035), inset 0 1px rgba(255, 255, 255, 0.065);
+  text-align: left;
+}
+
+.login-node-copy {
+  min-width: 0;
+  align-self: center;
+}
+
+.login-mode-nodes {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+.login-mode-node {
+  grid-template-columns: 27px minmax(0, 1fr);
+  gap: 7px;
+  min-height: 38px;
+  padding: 5px 7px;
+}
+
+.login-mode-node .provider-logo {
+  width: 25px;
+  height: 25px;
+  border-radius: 8px;
+  font-size: 8px;
+}
+
+.login-mode-node.safe {
+  border-color: rgba(72, 205, 175, 0.18);
+}
+
+.flow-port {
+  position: absolute;
+  z-index: 4;
+  display: block;
+  width: 13px;
+  height: 13px;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  background: #17191e;
+  box-shadow: 0 0 0 4px rgba(226, 188, 121, 0.07), 0 0 14px rgba(226, 188, 121, 0.28);
+  touch-action: none;
+}
+
+.flow-port.out {
+  top: 50%;
+  right: -7px;
+  cursor: grab;
+  transform: translateY(-50%);
+}
+
+.flow-port.in {
+  top: 50%;
+  left: -7px;
+  transform: translateY(-50%);
+}
+
+.login-node-graph.dragging-line .flow-port.out { cursor: grabbing; }
+.login-node-graph.drop-ready .login-node-hub { border-color: rgba(226, 188, 121, 0.62); box-shadow: 0 0 32px rgba(226, 188, 121, 0.13); }
+
+.login-auth-drawer {
+  margin: 0 30px 22px;
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.035), rgba(0, 0, 0, 0.12));
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.045);
+  animation: mineradio-account-drawer 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.login-auth-drawer[hidden] { display: none !important; }
+
+@keyframes mineradio-account-drawer {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.login-auth-copy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.login-auth-eyebrow {
+  color: rgba(226, 188, 121, 0.72);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+}
+
+.login-auth-collapse {
+  border: 0;
+  color: rgba(255, 255, 255, 0.48);
+  background: transparent;
+  cursor: pointer;
+  font: 700 9px/1 var(--mineradio-ui-font);
+}
+
+.login-auth-body.mineradio-account-detail {
+  padding: 10px 0 0;
+}
+
+.mineradio-account-brand {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+}
+
+.mineradio-account-logo {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border: 1px solid rgba(226, 188, 121, 0.48);
+  border-radius: 18px;
+  color: #fff;
+  background: rgba(4, 6, 8, 0.9);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.34);
+  font: 600 20px/1 var(--mineradio-ui-font);
+}
+
+.mineradio-account-wordmark {
+  display: block;
+  color: #d9b978;
+  font: 500 14px/1.1 var(--mineradio-ui-font);
+  letter-spacing: 0.16em;
+}
+
+.mineradio-account-header h2 {
+  margin: 6px 0 0;
+  font-size: 27px;
+  line-height: 1;
+}
+
+.mineradio-account-close {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  position: relative;
+  padding: 0;
+  font-size: 0;
+  color: transparent;
+  background: rgba(255, 255, 255, 0.045);
+  cursor: pointer;
+}
+
+/* Two bars crossing at the exact middle (the label text is only for VoiceOver). */
+.mineradio-account-close::before,
+.mineradio-account-close::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 18px;
+  height: 2px;
+  margin: -1px 0 0 -9px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.78);
+  transform: rotate(45deg);
+}
+.mineradio-account-close::after { transform: rotate(-45deg); }
+
+/* A signed-in service's logo signs you out. */
+.provider-logo.can-sign-out { cursor: pointer; transition: opacity 120ms ease; }
+.provider-logo.can-sign-out:hover { opacity: 0.6; }
+.provider-logo.can-sign-out:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.mineradio-account-layout {
+  display: grid;
+  grid-template-columns: minmax(360px, 0.95fr) minmax(400px, 1.05fr);
+  min-height: 610px;
+}
+
+.mineradio-account-overview,
+.mineradio-account-detail {
+  min-width: 0;
+  padding: 34px 30px;
+}
+
+.mineradio-account-overview {
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.mineradio-account-hero-title,
+.mineradio-account-detail h3 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(24px, 2.2vw, 34px);
+  line-height: 1.2;
+}
+
+.mineradio-account-hero-body,
+.mineradio-account-detail-copy,
+.mineradio-account-notice,
+.mineradio-account-last-sync,
+.mineradio-account-privacy p {
+  color: rgba(255, 255, 255, 0.56);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.mineradio-account-hero-body {
+  max-width: 620px;
+  margin: 16px 0 0;
+}
+
+.mineradio-account-benefits {
+  display: grid;
+  gap: 10px;
+  margin: 22px 0 26px;
+  padding-left: 18px;
+  color: rgba(255, 255, 255, 0.66);
+  font-size: 13px;
+}
+
+.mineradio-account-benefits li::marker {
+  color: #e2bc79;
+}
+
+.mineradio-account-section-label,
+.mineradio-account-detail-kicker {
+  margin: 0 0 12px;
+  color: rgba(255, 255, 255, 0.44);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.mineradio-account-provider-list {
+  display: grid;
+  gap: 10px;
+}
+
+.mineradio-account-connections {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 18px;
+  padding: 14px;
+  border: 1px solid rgba(76, 190, 170, 0.25);
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(20, 75, 68, 0.14), rgba(255, 255, 255, 0.018));
+  text-align: left;
+}
+
+.mineradio-account-connections > strong,
+.mineradio-account-connections > p {
+  grid-column: 1 / -1;
+}
+
+.mineradio-account-connections > strong {
+  color: rgba(217, 245, 237, 0.82);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+
+.mineradio-account-connections > p {
+  margin: -2px 0 3px;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.mineradio-account-provider {
+  display: flex;
+  width: 100%;
+  min-height: 66px;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  color: rgba(255, 255, 255, 0.76);
+  background: rgba(255, 255, 255, 0.025);
+  cursor: pointer;
+  text-align: left;
+}
+
+.mineradio-account-provider:hover:not(:disabled),
+.mineradio-account-provider.selected {
+  border-color: rgba(219, 88, 111, 0.56);
+  color: #fff;
+  background: linear-gradient(90deg, rgba(146, 57, 74, 0.34), rgba(255, 255, 255, 0.025));
+}
+
+.mineradio-account-provider:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+
+.mineradio-account-provider.compact {
+  min-height: 52px;
+  padding: 8px 10px;
+  border-radius: 14px;
+}
+
+.mineradio-account-provider.compact .mineradio-account-provider-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  font-size: 10px;
+}
+
+.mineradio-account-provider.compact .mineradio-account-provider-copy strong {
+  font-size: 12px;
+}
+
+.mineradio-account-provider.compact .mineradio-account-provider-copy small {
+  display: none;
+}
+
+.mineradio-account-provider-icon,
+.mineradio-account-google-mark {
+  display: grid;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.8);
+  background: rgba(4, 6, 8, 0.52);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.mineradio-account-provider-icon.google,
+.mineradio-account-google-mark {
+  border-color: rgba(74, 139, 247, 0.48);
+  color: #b9d2ff;
+}
+
+.mineradio-account-provider-copy,
+.mineradio-account-google-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mineradio-account-provider-copy strong {
+  font-size: 15px;
+}
+
+.mineradio-account-provider-copy small,
+.mineradio-account-google-copy span {
+  color: rgba(255, 255, 255, 0.44);
+  font-size: 10px;
+}
+
+.mineradio-account-provider-badge {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border: 1px solid rgba(226, 188, 121, 0.26);
+  border-radius: 999px;
+  color: rgba(240, 205, 139, 0.8);
+  font-size: 9px;
+  font-weight: 750;
+}
+
+.mineradio-account-detail {
+  text-align: center;
+}
+
+.mineradio-account-detail-copy {
+  max-width: 520px;
+  margin: 14px auto 26px;
+}
+
+.mineradio-account-authorization {
+  display: grid;
+  min-height: 390px;
+  align-content: start;
+  justify-items: center;
+  padding: 18px 0 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.mineradio-account-google-card {
+  display: flex;
+  max-width: 460px;
+  align-items: center;
+  gap: 14px;
+  margin: 20px auto;
+  padding: 18px;
+  border: 1px solid rgba(226, 188, 121, 0.28);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.025);
+  text-align: left;
+}
+
+.mineradio-account-google-mark {
+  width: 54px;
+  height: 54px;
+  border-radius: 17px;
+  font-size: 20px;
+}
+
+.mineradio-account-email {
+  overflow-wrap: anywhere;
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
+.mineradio-account-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.mineradio-account-action {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.84);
+  background: rgba(0, 0, 0, 0.32);
+  cursor: pointer;
+}
+
+.mineradio-account-action.primary {
+  border-color: rgba(226, 188, 121, 0.5);
+  color: #f4d596;
+  background: rgba(116, 77, 31, 0.18);
+}
+
+.mineradio-account-action.wide {
+  min-width: 220px;
+}
+
+.mineradio-account-action:disabled {
+  opacity: 0.48;
+  cursor: wait;
+}
+
+.mineradio-account-privacy {
+  max-width: 540px;
+  margin: 26px auto 0;
+  padding: 18px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  text-align: left;
+}
+
+.mineradio-account-privacy p {
+  margin: 8px 0 0;
+}
+
+.mineradio-account-footer {
+  padding: 17px 30px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: #d9b978;
+  font-size: 11px;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .mineradio-account-modal {
+    padding: 10px;
+  }
+
+  .mineradio-account-panel {
+    max-height: 96vh;
+    border-radius: 22px;
+  }
+
+  .mineradio-account-header {
+    min-height: 86px;
+    padding: 16px 18px;
+  }
+
+  .mineradio-account-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .login-workflow-intro {
+    padding: 16px 20px 0;
+  }
+
+  #mineradio-account-modal .login-node-graph {
+    width: calc(100% - 40px);
+    max-width: none;
+    box-sizing: border-box;
+    grid-template-columns: 1fr;
+    grid-template-areas: "providers" "hub";
+    gap: 18px;
+    margin: 0 20px;
+    padding: 16px 0 20px;
+  }
+
+  .login-node-graph::before,
+  .login-node-graph .workflow-link-layer,
+  .login-node-graph .flow-port {
+    display: none;
+  }
+
+  .login-auth-drawer {
+    margin: 0 14px 16px;
+    padding: 16px;
+  }
+
+  .mineradio-account-overview,
+  .mineradio-account-detail {
+    padding: 24px 20px;
+  }
+
+  .mineradio-account-overview {
+    border-right: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .mineradio-account-connections {
+    grid-template-columns: 1fr;
+  }
+
+  .mineradio-account-connections > strong,
+  .mineradio-account-connections > p {
+    grid-column: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mineradio-account-panel,
+  #mineradio-account-modal *,
+  #mineradio-account-modal *::before,
+  #mineradio-account-modal *::after {
+    animation: none;
+    transition: none;
+    scroll-behavior: auto;
+  }
+
+  .mineradio-account-provider,
+  .mineradio-account-action {
+    transition: none;
+  }
+}
+
+.mineradio-google-sync-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483050;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  background: rgba(2, 5, 8, 0.8);
+  backdrop-filter: blur(24px);
+}
+
+.mineradio-google-sync-modal[hidden] {
+  display: none !important;
+}
+
+.mineradio-google-sync-panel {
+  width: min(680px, 94vw);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 24px;
+  border: 1px solid rgba(116, 159, 255, 0.22);
+  border-radius: 24px;
+  color: rgba(255, 255, 255, 0.92);
+  background: linear-gradient(145deg, rgba(20, 27, 43, 0.98), rgba(8, 11, 17, 0.98));
+  box-shadow: 0 32px 100px rgba(0, 0, 0, 0.58);
+}
+
+.mineradio-google-sync-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.mineradio-google-sync-header h2,
+.mineradio-google-sync-header p,
+.mineradio-google-sync-card h3,
+.mineradio-google-sync-card p,
+.mineradio-google-sync-disclosure h3,
+.mineradio-google-sync-disclosure p {
+  margin: 0;
+}
+
+.mineradio-google-sync-header p,
+.mineradio-google-sync-notice,
+.mineradio-google-sync-last,
+.mineradio-google-sync-disclosure p {
+  margin-top: 8px;
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.mineradio-google-sync-card,
+.mineradio-google-sync-disclosure {
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.mineradio-google-sync-status {
+  display: inline-flex;
+  margin-top: 10px !important;
+  padding: 5px 9px;
+  border-radius: 999px;
+  color: rgba(213, 226, 255, 0.92);
+  background: rgba(66, 112, 220, 0.2);
+  font-size: 10px;
+}
+
+.mineradio-google-sync-email {
+  margin-top: 10px !important;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+.mineradio-google-sync-action {
+  margin: 14px 8px 0 0;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.84);
+  background: rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+}
+
+.mineradio-google-sync-action.primary {
+  border-color: rgba(116, 159, 255, 0.56);
+  background: rgba(66, 112, 220, 0.24);
+}
+
+.mineradio-google-sync-action:disabled {
+  opacity: 0.48;
+  cursor: wait;
+}
+
+.mineradio-google-sync-close {
+  margin-top: 0;
+}
+
+.mineradio-provider-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  background: rgba(2, 5, 8, 0.78);
+  backdrop-filter: blur(24px);
+}
+
+.mineradio-provider-modal[hidden] {
+  display: none !important;
+}
+
+.mineradio-provider-panel {
+  width: min(900px, 94vw);
+  max-height: min(820px, 90vh);
+  overflow: auto;
+  padding: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 24px;
+  color: rgba(255, 255, 255, 0.9);
+  background: linear-gradient(145deg, rgba(22, 27, 35, 0.98), rgba(8, 11, 16, 0.98));
+  box-shadow: 0 32px 100px rgba(0, 0, 0, 0.56);
+}
+
+.mineradio-provider-header,
+.mineradio-provider-cards,
+.mineradio-provider-account,
+.mineradio-provider-discovery-actions,
+.mineradio-provider-search,
+.mineradio-provider-result,
+.mineradio-provider-result-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mineradio-provider-header {
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.mineradio-provider-header h2,
+.mineradio-provider-header p,
+.mineradio-provider-card h3,
+.mineradio-provider-card p {
+  margin: 0;
+}
+
+.mineradio-provider-header p,
+.mineradio-provider-card p,
+.mineradio-provider-notice,
+.mineradio-provider-result-copy span,
+.mineradio-provider-playlist span {
+  color: rgba(255, 255, 255, 0.54);
+  font-size: 12px;
+}
+
+.mineradio-provider-cards {
+  align-items: stretch;
+  margin: 22px 0;
+}
+
+.mineradio-provider-card {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.mineradio-provider-card.selected {
+  border-color: rgba(232, 86, 116, 0.48);
+  background: rgba(214, 52, 85, 0.09);
+}
+
+.mineradio-provider-card p {
+  min-height: 48px;
+  margin-top: 7px;
+}
+
+.mineradio-provider-status {
+  display: inline-flex;
+  margin: 12px 6px 0 0;
+  padding: 5px 8px;
+  border-radius: 999px;
+  color: rgba(255, 226, 232, 0.86);
+  background: rgba(214, 52, 85, 0.13);
+  font-size: 10px;
+}
+
+.mineradio-provider-status.coming-soon {
+  color: rgba(255, 221, 149, 0.86);
+  background: rgba(198, 142, 28, 0.13);
+}
+
+.mineradio-provider-action,
+.mineradio-provider-close,
+.mineradio-provider-playlist {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+}
+
+.mineradio-provider-action.primary {
+  border-color: rgba(232, 86, 116, 0.55);
+  background: rgba(214, 52, 85, 0.2);
+}
+
+.mineradio-provider-action:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.mineradio-provider-account {
+  padding: 12px 0;
+}
+
+.mineradio-provider-account img,
+.mineradio-provider-result img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.mineradio-provider-qr {
+  width: 180px;
+  height: 180px;
+  padding: 10px;
+  border-radius: 16px;
+  background: white;
+}
+
+.mineradio-provider-search {
+  flex: 1;
+}
+
+.mineradio-provider-search input {
+  flex: 1;
+  min-width: 180px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 999px;
+  color: white;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.mineradio-provider-search-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 8px;
+}
+
+.mineradio-provider-search-tab {
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.84);
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+}
+
+.mineradio-provider-search-tab.selected {
+  border-color: rgba(215, 176, 99, 0.75);
+  color: #f1cf89;
+  background: rgba(215, 176, 99, 0.12);
+}
+
+.mineradio-provider-result-section + .mineradio-provider-result-section {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.mineradio-provider-results {
+  margin-top: 18px;
+}
+
+.mineradio-provider-result,
+.mineradio-provider-playlist {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.mineradio-provider-result-copy {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.mineradio-provider-playlist {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 760px) {
+  .mineradio-provider-cards,
+  .mineradio-provider-discovery-actions {
+    flex-direction: column;
+  }
+
+  .mineradio-provider-card {
+    width: 100%;
+  }
+}
+
+.mineradio-local-consent {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(4, 7, 9, 0.82);
+  backdrop-filter: blur(18px);
+}
+
+.mineradio-local-consent-card {
+  width: min(560px, 100%);
+  padding: 30px;
+  color: #f4f7f8;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 22px;
+  background: rgba(13, 17, 20, 0.97);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.48);
+}
+
+.mineradio-local-consent-card h2 {
+  margin: 8px 0 16px;
+  font-size: 24px;
+  line-height: 1.18;
+}
+
+.mineradio-local-consent-card p {
+  margin: 9px 0;
+  color: #a9b2bb;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.mineradio-local-consent-card .mineradio-local-consent-eyebrow {
+  margin: 0;
+  color: #72e4ba;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.18em;
+}
+
+.mineradio-local-consent-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.mineradio-local-consent-actions a {
+  margin-right: auto;
+  color: #8ce9c7;
+  font-size: 12px;
+}
+
+.mineradio-local-consent-actions button {
+  min-height: 38px;
+  padding: 0 15px;
+  color: #d7dde1;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.055);
+  cursor: pointer;
+}
+
+.mineradio-local-consent-actions button.primary {
+  color: #07110d;
+  border-color: transparent;
+  background: #79e9c0;
+  font-weight: 750;
+}
+
+@media (max-width: 520px) {
+  .mineradio-local-consent-card { padding: 22px; }
+  .mineradio-local-consent-actions { align-items: stretch; flex-direction: column; }
+  .mineradio-local-consent-actions a { margin: 0 0 8px; }
+}
+
+/* Library delete: one trash button per local song, with an in-app confirmation dialog.
+   index.css loads after this file, so these selectors are deliberately more specific. */
+html body .qi-act button.queue-delete-library,
+html body .mini-queue-remove.mini-queue-delete-library {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+html body .qi-act button.queue-delete-library:hover,
+html body .mini-queue-remove.mini-queue-delete-library:hover {
+  background: rgba(255, 86, 100, .78) !important;
+  color: #fff !important;
+}
+
+html body #library-delete-confirm {
+  z-index: 700;
+}
+
+html body .library-delete-confirm-modal .library-delete-confirm-name {
+  margin: -6px 0 12px;
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, .88);
+  overflow-wrap: anywhere;
+}
+
+html body .library-delete-confirm-modal .btn-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+html body .library-delete-confirm-modal .modal-btn.library-delete-confirm-btn {
+  background: rgba(255, 86, 100, .82) !important;
+  border-color: rgba(255, 86, 100, .9) !important;
+  color: #fff !important;
+}
+
+html body .library-delete-confirm-modal .modal-btn.library-delete-confirm-btn:hover {
+  background: rgb(255, 86, 100) !important;
+}
+
+/* Song info editor: the cover in the album / song detail window is a button. */
+html[data-mineradio-edition="local"] #track-detail-body .detail-hero .detail-cover:not(.detail-artist-avatar) {
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+html[data-mineradio-edition="local"] #track-detail-body .detail-hero .detail-cover:not(.detail-artist-avatar):hover {
+  transform: scale(1.03);
+  filter: brightness(1.08);
+  box-shadow: 0 0 0 2px rgba(122, 215, 194, .55), 0 12px 32px rgba(0, 0, 0, .4);
+}
+#track-info-editor { z-index: 700; }
+html body #track-info-editor .track-info-editor-modal {
+  width: min(440px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+html body #track-info-editor .track-info-editor-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: rgba(232, 236, 239, .62);
+}
+html body #track-info-editor .track-info-editor-field input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .06);
+  color: #f2f5f7;
+  font: 500 14px/1.2 var(--mineradio-ui-font);
+  outline: none;
+}
+html body #track-info-editor .track-info-editor-field input:focus {
+  border-color: rgba(122, 215, 194, .6);
+  background: rgba(255, 255, 255, .09);
+}
+html body #track-info-editor .track-info-editor-error {
+  min-height: 16px;
+  font-size: 12px;
+  color: #ff8a8a;
+}
+
+/* Login panel: long service names shorten with "…" instead of running under the badge. */
+html body #mineradio-account-modal .login-provider-node {
+  grid-template-columns: 35px minmax(0, 1fr) auto !important;
+}
+html body #mineradio-account-modal .login-provider-node > .login-provider-copy {
+  grid-column: 2;
+  width: auto;
+  max-width: 100%;
+  overflow: hidden;
+}
+html body #mineradio-account-modal .login-provider-node > .login-provider-state-badge {
+  grid-column: 3;
+  white-space: nowrap;
+}
+/* Song info editor: no empty band above the buttons. */
+html body #track-info-editor .track-info-editor-modal { min-height: 0; height: auto; padding: 28px 28px 24px; }
+html body #track-info-editor .track-info-editor-error:empty { display: none; }
+html body #track-info-editor .btn-row { margin-top: 6px; justify-content: flex-end; }
+
+/* Account drawer: the desktop drawer animation caps it at 420px and hides the
+   rest, which cut off the Google sign-in button and sync details. The account
+   panel already scrolls, so let the drawer take its full height. */
+html body #mineradio-account-modal .login-auth-drawer.show {
+  max-height: none;
+  overflow: visible;
+}
+#mineradio-account-modal .mineradio-account-sync-progress,
+#mineradio-account-modal .mineradio-account-sync-summary {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: rgba(232, 236, 239, .78);
+}
+#mineradio-account-modal .mineradio-account-sync-summary { color: rgba(140, 222, 196, .92); }
+
+/* One typeface across the app: the font stack most of the interface already uses.
+   Buttons and fields stop falling back to the system font, and the few panels that
+   set their own font follow suit. The lyric font picker keeps its previews. */
+:root {
+  --mineradio-ui-font: "Noto Sans SC", "PingFang SC", "HarmonyOS Sans SC", "Alibaba PuHuiTi", Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+button, input, select, textarea, optgroup { font-family: inherit; }
+#splash, #splash *,
+.mineradio-local-badge,
+.mineradio-language-control, .mineradio-language-control button,
+.mineradio-account-entry,
+.mineradio-account-modal, .mineradio-account-modal *,
+.mineradio-account-summary, .mineradio-account-summary *,
+.mineradio-main-search-section, .mineradio-main-search-section *,
+.preset-card .pc-name, .preset-card .pc-desc,
+.lyrics-word-icon,
+#login-reset-all-btn,
+.login-easter-egg-wish, .login-easter-egg-wish *,
+.login-easter-unlock-phrase, .login-easter-unlock-phrase *,
+.login-easter-achievement-copy, .login-easter-achievement-copy *,
+.wallpaper-engine-kicker,
+.am-modal, .am-modal * {
+  font-family: var(--mineradio-ui-font) !important;
+}
+
+/* "Oops, we're still working on it." after choosing a service that isn't ready. */
+.mineradio-account-footer.is-notice { color: #f3c97a; font-weight: 600; }
+
+/* Entering the app fades the intro out without nudging or zooming it. */
+#splash.exiting, #splash.exiting #splash-canvas { transform: none !important; }
+
+/* The intro wordmark keeps one letter spacing for the whole animation. Animating the
+   spacing changed "Daily"'s width while its percentage-based slide was running on the
+   GPU, so WebKit drew it about 18px too far left and then snapped it right (and redrew
+   the text) when the animation ended. With a fixed width the animated and final
+   positions are the same. */
+#splash .splash-word-mine {
+  letter-spacing: -.055em;
+  animation-name: dm-splash-daily-in;
+  will-change: opacity, transform;
+}
+#splash .splash-word-radio { will-change: opacity, transform; }
+@keyframes dm-splash-daily-in {
+  0% {
+    opacity: 0;
+    clip-path: inset(48% 0 49% 0);
+    transform: translate(calc(-50% - 10px), -42%) skewX(-10deg) scaleX(1.08);
+  }
+  14% {
+    opacity: .92;
+    clip-path: inset(40% 0 42% 0);
+    transform: translate(calc(-50% - 4px), -50%) skewX(-4deg) scaleX(1.04);
+  }
+  26% {
+    opacity: 1;
+    clip-path: inset(0);
+    transform: translate(-50%, -50%) skewX(0) scaleX(1);
+  }
+  48% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  67%, 100% {
+    opacity: 1;
+    transform: translate(calc(-50% - clamp(66px, 10.8vw, 130px) - var(--splash-word-gap, 0em)), -50%) scale(.998);
+  }
+}
+
+/* Home: the left card ends where the right column ends, instead of running to the bottom. */
+@media (min-width: 761px) {
+  #empty-home .empty-home-shell {
+    height: auto; max-height: 100%; min-height: 0;
+    grid-template-rows: auto auto; align-content: start; overflow-y: auto;
+  }
+  /* Never shorter than its own content, so the date at the top is not cut off. */
+  #empty-home .home-hero .daily-review-card { min-height: min-content; }
+}
+
+/* Online lyrics (LRCLIB) switch in the Lyrics panel. */
+.lyric-online-row .lyric-online-note {
+  margin: 6px 2px 2px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: rgba(232, 236, 239, .58);
+}
+
+/* Simple Google-only account panel: two dots and a line, nothing else. */
+#mineradio-account-modal .simple-google .login-node-hub {
+  grid-template-rows: auto;
+  min-height: 0;
+}
+#mineradio-account-modal .simple-google .login-node-email {
+  color: rgba(122, 215, 194, 0.86);
+}
+.login-hub-actions {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 6px;
+}
+.login-hub-action {
+  flex: 1 1 0;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.04);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.login-hub-action.primary {
+  border-color: rgba(122, 215, 194, 0.34);
+  color: rgba(214, 248, 239, 0.95);
+  background: rgba(122, 215, 194, 0.12);
+}
+.login-hub-action:disabled { opacity: 0.45; cursor: default; }
+.login-hub-action:focus-visible { outline: 2px solid rgba(226, 188, 121, 0.7); outline-offset: 2px; }
+.login-hub-notice {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: rgba(240, 205, 139, 0.86);
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+
+/* Qishui Music account screen. */
+.mineradio-qishui-card .provider-logo.qishui { color: #d8fbf6; }
+.mineradio-qishui-status {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 3px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.72);
+}
+.mineradio-qishui-status[data-tone="ok"] { border-color: rgba(35, 214, 199, 0.45); color: #9cf2e8; }
+.mineradio-qishui-status[data-tone="warn"] { border-color: rgba(226, 188, 121, 0.45); color: #f0cd8b; }
+.mineradio-qishui-limit {
+  grid-column: 1 / -1;
+  color: rgba(240, 205, 139, 0.8);
+  font-size: 11px;
+}
+
+/* Header controls: order = language | account | home (home far right); remove the Apple Music (AM) summary badge. */
+#top-right .mineradio-language-control { order: 1 !important; }
+#top-right #user-capsule-hide-btn { order: 1 !important; }
+#top-right #user-btn,
+#top-right #mineradio-account-entry { order: 2 !important; }
+#top-right #home-btn { order: 3 !important; }
+#top-right .mineradio-account-summary { display: none !important; }
+
+/* === Unified frosted-glass (毛玻璃) for all home panels === */
+#empty-home .home-card,
+#empty-home .home-card-featured,
+#empty-home .home-card-quick,
+#empty-home .home-insight-card,
+#empty-home .daily-review-card,
+#empty-home .home-hero,
+#empty-home .home-tile-row {
+  /* Glass look approximating originkit.dev glass-icon (frost + bevel rim + specular +
+     interior depth), done in CSS so it stays fast over the WebGL tree/visualizers. */
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0) 22%),
+    linear-gradient(145deg, rgba(38, 42, 52, 0.56), rgba(10, 12, 16, 0.74)) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(1.05) !important;
+  backdrop-filter: blur(36px) saturate(1.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    inset 0 -20px 42px rgba(0, 0, 0, 0.22),
+    0 24px 66px rgba(0, 0, 0, 0.36) !important;
+}
+
+/* === Neutralize colored tones on home cards (remove green/teal hue) === */
+#empty-home .home-card,
+#empty-home .home-card[data-home-tone="mix"],
+#empty-home .home-card[data-home-tone="local"],
+#empty-home .home-card[data-home-tone="library"] {
+  --tone-a: #b4bcc4 !important;
+  --tone-b: #9aa2ac !important;
+  --tone-c: #c4ccd4 !important;
+}
+
+/* NetEase playlist track list (shown only when an authorized API returns tracks) */
+.mineradio-netease-tracklist { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.mineradio-netease-track { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; opacity: .9; }
+.mineradio-netease-track-artist { opacity: .6; }
+
+/* NetEase "Liked Music" Home card — compact cover, matches home-ranking-entry */
+.home-insight-card.mineradio-netease-home .home-ranking-entry-art.mineradio-netease-home-art {
+  width: 76px; height: 76px; min-width: 76px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; border-radius: 12px; background: rgba(255,255,255,0.06);
+}
+.home-insight-card.mineradio-netease-home .mineradio-netease-home-art img {
+  width: 76px; height: 76px; object-fit: cover; border-radius: 12px; display: block;
+}
+
+
+/* Liked Music Home card spans the full dock width (feature row, no empty slot) */
+.home-insight-dock .home-insight-card.mineradio-netease-home { grid-column: 1 / -1; }
+
+/* Account drawer: sign-in laid out as QR beside text. */
+html body #mineradio-account-modal .login-auth-drawer.show {
+  display: block;
+  margin: 10px 30px 18px;
+  padding: 16px;
+}
+#mineradio-account-modal .login-auth-body.mineradio-account-detail { display: block; width: auto; min-height: 0; padding: 0; }
+#mineradio-account-modal .mineradio-account-detail h3 { font-size: 20px; }
+#mineradio-account-modal .mineradio-account-detail-kicker { margin-bottom: 4px; }
+#mineradio-account-modal .mineradio-account-detail-copy { margin: 6px auto 12px; }
+#mineradio-account-modal .mineradio-account-authorization { box-sizing: border-box; width: 100%; gap: 10px; min-height: 0; padding: 12px 0 0; }
+#mineradio-account-modal .mineradio-account-notice { margin: 0; }
+#mineradio-account-modal .mineradio-account-detail-copy,
+#mineradio-account-modal .mineradio-account-notice { font-size: 12px; line-height: 1.55; }
+#mineradio-account-modal .login-auth-body.is-sign-in { text-align: left; }
+#mineradio-account-modal .login-auth-body.has-qr {
+  display: grid; grid-template-columns: 176px minmax(0, 1fr); align-items: center; gap: 20px;
+}
+#mineradio-account-modal .has-qr .mineradio-provider-qr {
+  box-sizing: border-box; width: 176px; height: 176px; padding: 4px; border-radius: 14px;
+}
+#mineradio-account-modal .is-sign-in .mineradio-account-detail-copy { max-width: none; margin: 4px 0 0; }
+#mineradio-account-modal .is-sign-in .mineradio-account-authorization {
+  justify-items: start; gap: 8px; padding: 8px 0 0; border-top: 0;
+}
+#mineradio-account-modal .is-sign-in .mineradio-account-action { min-height: 32px; border-radius: 10px; font-size: 12px; }
+#mineradio-account-modal .is-sign-in .mineradio-account-actions { justify-content: flex-start; gap: 8px; }
+#mineradio-account-modal .mineradio-sign-in-status { color: #f4d596; font-weight: 600; }
+@media (max-width: 560px) {
+  html body #mineradio-account-modal .login-auth-drawer.show { margin: 10px 14px 14px; }
+  #mineradio-account-modal .login-auth-body.has-qr { grid-template-columns: 1fr; justify-items: center; }
+}
+/* Google backup status lines in the Account panel: centered under the buttons. */
+html body .simple-google > .mineradio-account-notice,
+html body .simple-google > .mineradio-account-sync-summary,
+html body .simple-google > .mineradio-account-last-sync {
+  margin: 12px auto 0;
+  padding: 0 30px;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+html body .simple-google > .mineradio-account-last-sync { margin-bottom: 16px; }
+
+/* Shown only when Chrome can't provide 3D graphics. */
+#dm-visuals-unavailable {
+  position: fixed; left: 24px; bottom: 112px; z-index: 100000; box-sizing: border-box; width: min(380px, calc(100vw - 48px));
+  padding: 18px 20px; border: 1px solid rgba(255, 255, 255, .16); border-radius: 18px; background: #15181e; color: #eef0f3;
+  font-size: 13px; line-height: 1.55; box-shadow: 0 24px 66px rgba(0, 0, 0, .45);
+}
+#dm-visuals-unavailable strong { font-size: 15px; }
+#dm-visuals-unavailable p { margin: 6px 0 14px; color: #b7bec8; }
+#dm-visuals-unavailable button { padding: 9px 20px; border: 0; border-radius: 10px; background: #fff; color: #111; font: inherit; font-weight: 600; cursor: pointer; }
+#dm-visuals-unavailable button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }

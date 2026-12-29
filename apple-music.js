@@ -1,14 +1,15 @@
 'use strict';
-// Daily Music: Apple Music for the Chrome extension.
+// Daily Music: Apple Music for the Chrome extension and the web version.
 //
 // Chrome extensions can't load Apple's MusicKit script themselves, so the extension shows this
 // page in a frame and talks to it with messages. Apple's player signs in, lists and plays the
 // music here; the extension only receives song names, artwork links and the playback position.
 (function (global) {
-  var ALLOWED = ['chrome-extension://ebedknclnfgfbfdbcefeaoebaaokffah'].concat(global.DAILY_MUSIC_TEST_ORIGINS || []);
+  var ALLOWED = ['chrome-extension://ebedknclnfgfbfdbcefeaoebaaokffah'].concat(global.location.origin, global.DAILY_MUSIC_TEST_ORIGINS || []);
   var SCRIPT = 'https://js-cdn.music.apple.com/musickit/v3/musickit.js';
   var $ = function (id) { return document.getElementById(id); };
-  var parentOrigin = global.location.ancestorOrigins && global.location.ancestorOrigins[0] || '';
+  // Firefox has no ancestorOrigins; there, only a page on this same site can be read.
+  var parentOrigin = global.location.ancestorOrigins && global.location.ancestorOrigins[0] || (function () { try { return global.parent.location.origin; } catch (_) { return ''; } })();
 
   if (global.parent === global || ALLOWED.indexOf(parentOrigin) < 0) {
     if (global.parent === global) { document.body.classList.add('page'); $('about').hidden = false; }
