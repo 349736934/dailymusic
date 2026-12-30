@@ -404,4 +404,37 @@ body.am-browser-open .amb-browser {
 /* Chrome: Apple's player frame. Out of sight while it plays, over the panel while signing in. */
 #dm-apple-music-frame { position: fixed; left: -400px; top: 0; width: 320px; height: 120px; border: 0; opacity: 0; pointer-events: none; color-scheme: dark; }
 #dm-apple-music-frame.is-shown { z-index: 2147483647; opacity: 1; pointer-events: auto; }
-.am-signin-slot { align-self: stretch; width: 100%; height: 92px; margin-top: 6px; }
+.am-signin-slot { align-self: stretch; width: 100%; height: 92px; margin-top: 6px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+
+/* Local-only visual media: keep Apple Music in a conventional playback view. */
+html.dm-apple-playback #canvas-container,
+html.dm-apple-playback #dm-tree-layer,
+html.dm-apple-playback #sonic-workshop-layer,
+html.dm-apple-playback #custom-bg,
+html.dm-apple-playback #wallpaper-engine-layer,
+html.dm-apple-playback #wallpaper-engine-glass-sampler,
+html.dm-apple-playback #album-bg,
+html.dm-apple-playback #album-bg-next,
+html.dm-apple-playback #idle-guide-canvas,
+html.dm-apple-playback #stage-lyrics,
+html.dm-apple-playback #hand-canvas,
+html.dm-apple-playback #fx-panel,
+html.dm-apple-playback #fx-fab,
+html.dm-apple-playback #fx-fab-hide-btn,
+html.dm-apple-playback #lyric-timing-control,
+html.dm-apple-playback #visual-guide-btn,
+html.dm-apple-playback #diy-mode-btn,
+html.dm-apple-playback #fullscreen-diy-zone,
+html.dm-apple-playback #cuefield-automix-btn,
+html.dm-apple-playback #quality-control,
+html.dm-apple-playback #volume-control,
+html.dm-apple-playback #visual-guide {
+  display: none !important;
+}
+#dm-apple-playback-notice {
+  position: fixed; bottom: 105px; left: 50%; transform: translateX(-50%);
+  max-width: 80vw; padding: 8px 14px; border-radius: 8px;
+  background: #17191f; color: #e6e8ec; text-align: center;
+  font: 12px/1.4 system-ui, sans-serif; z-index: 15; pointer-events: none;
+}
+#dm-apple-playback-notice[hidden] { display: none !important; }

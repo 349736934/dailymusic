@@ -5,13 +5,12 @@
 // Apple's songs are encrypted (DRM) and play through Apple's own web player in a
 // separate frame (apple/chrome-shell.js). Daily Music keeps its whole player working by playing a
 // silent stand-in track of the same length in its own audio element, kept in
-// step with Apple's player: progress bar, queue, lyrics timing and visuals
-// all run unchanged. The sound you hear comes from Apple's player.
+// step with Apple's player for standard playback controls and queue timing.
+// Apple Music is played without Daily Music's visualizer, lyrics, or captions.
 (function installDailyMusicAppleMusic(global) {
   var Native = global.DailyMusicNative;
   if (!Native || !Native.available) return;
 
-  var PREF_KEY = 'mineradio-apple-music-prefs-v2';
   var PROXY_SAMPLE_RATE = 8000;
   var MAX_PROXY_SECONDS = 3600;
 
@@ -20,17 +19,6 @@
     return String(fallback || key).replace(/\{(\w+)\}/g, function (_, name) { return params && params[name] != null ? params[name] : ''; });
   }
   function toast(text) { if (typeof global.showToast === 'function') global.showToast(text); }
-
-  function readPrefs() {
-    // Community lyrics from LRCLIB are opt-in, and shared with the Lyrics panel's own switch.
-    var prefs = { beatSource: 'tempo' };
-    try { Object.assign(prefs, JSON.parse(global.localStorage.getItem(PREF_KEY) || '{}')); } catch (_) {}
-    prefs.beatSource = 'tempo';
-    return prefs;
-  }
-  var prefs = readPrefs();
-  function lyricsOn() { return !!(global.MineRadioLrclib && global.MineRadioLrclib.readPreference()); }
-  function savePrefs() { try { global.localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (_) {} }
 
   var account = { authorization: 'unknown', canPlayCatalog: false, canBecomeSubscriber: false, storefront: '', checked: false };
   var stateListeners = new Set();
@@ -63,7 +51,9 @@
   async function signOut() {
     stopNative();
     if (isAppleSong(currentSong()) && global.audio && !global.audio.paused) global.audio.pause();
-    try { Object.assign(account, await Native.call('appleMusic.signOut') || {}, { checked: true }); }
+    try { Object.assign(account, await Native.call('appleMusic.signOut') || {}, { checked: true });
+      if (account.remoteSignOutUnconfirmed) toast(t('appleMusic.signOutUnconfirmed', 'Disconnected from Daily Music. Apple sign-out could not be confirmed.'));
+    }
     catch (error) { toast(t('appleMusic.signOutFailed', '暂时无法退出 Apple Music，请重试')); }
     publishAccount();
   }
@@ -90,7 +80,7 @@
   }
 
   // Untagged files in the Music library often show up as "Title-Artist#a1B2"
-  // with no artist; split them so the song (and its lyrics) can be found.
+  // with no artist; split them so the metadata can be displayed.
   function splitUntaggedName(title, artist) {
     title = String(title || '').trim();
     artist = String(artist || '').trim();
@@ -120,7 +110,6 @@
         duration: MAX_PROXY_SECONDS,
         localKey: 'apple-music:station:' + item.id,
         localUrl: 'about:blank#apple-music-pending',
-        appleMusicPreviewUrl: '',
         appleMusicPlayable: true
       };
     }
@@ -139,7 +128,6 @@
       localKey: 'apple-music:' + item.id,
       // Real URL is created right before playback (see playLocalQueueSong below).
       localUrl: 'about:blank#apple-music-pending',
-      appleMusicPreviewUrl: item.previewUrl || '',
       appleMusicPlayable: item.playable !== false
     };
   }
@@ -163,53 +151,6 @@
     return proxyUrl;
   }
 
-  function withTimeout(promise, ms) {
-    return Promise.race([promise, new Promise(function (resolve) { setTimeout(function () { resolve(null); }, ms); })]);
-  }
-
-  // ---------- Beat: tempo map + synthetic spectrum ----------
-  function buildTempoBeatMap(bpm, duration) {
-    var tempo = Number(bpm) || 0;
-    var length = Math.max(30, Number(duration) || 240);
-    var ambient = !(tempo >= 40 && tempo <= 240);
-    var step = ambient ? 2 : 60 / tempo;
-    var camera = [];
-    for (var time = ambient ? 1 : 0.05, index = 0; time < length; time += step, index++) {
-      var slot = index % 4;
-      var strength = ambient ? 0.3 : (slot === 0 ? 0.86 : slot === 2 ? 0.66 : 0.5);
-      camera.push({
-        time: Math.round(time * 1000) / 1000, strength: strength, impact: strength, confidence: 0.6,
-        primary: true, camera: ambient || slot % 2 === 0, pulse: true,
-        combo: slot === 0 ? 'downbeat' : slot === 1 ? 'push' : slot === 2 ? 'drop' : 'rebound',
-        low: strength, body: 0.5, snap: 0.3, mass: 0.6, sharpness: 0.2, index: index
-      });
-    }
-    var pulse = camera.map(function (b) { return { time: b.time, strength: b.strength, impact: b.impact, combo: b.combo, low: b.low, body: b.body, snap: b.snap }; });
-    return {
-      kicks: camera.map(function (b) { return b.time; }), beats: camera, pulseBeats: pulse, cameraBeats: camera,
-      gridStep: step, sectionSteps: [], tempoSource: ambient ? 'apple-music-ambient' : 'apple-music-tempo',
-      duration: length, visualBeatCount: camera.length, analyzedAt: Date.now(), bpm: ambient ? 0 : tempo
-    };
-  }
-
-  function useBeatMap(song, map) {
-    song.appleBeats = map.pulseBeats.map(function (b) { return b.time; });
-    song.appleBeatStrength = map.pulseBeats.map(function (b) { return b.strength; });
-    // Picked up by the existing local beat path, so no analysis dialog opens.
-    if (typeof global.localBeatMapCache === 'object' && global.localBeatMapCache) {
-      global.localBeatMapCache[song.localKey] = { mr: map, updatedAt: Date.now() };
-    }
-  }
-
-  var tap = { frame: null, at: 0, running: false };
-  Native.on('audioTap.frame', function (frame) {
-    if (!frame || !frame.f) return;
-    try {
-      tap.frame = { f: Uint8Array.from(atob(frame.f), function (c) { return c.charCodeAt(0); }), t: frame.t ? Uint8Array.from(atob(frame.t), function (c) { return c.charCodeAt(0); }) : null };
-      tap.at = performance.now();
-    } catch (_) {}
-  });
-
   function currentSong() {
     return typeof global.currentIdx === 'number' && Array.isArray(global.playQueue) ? global.playQueue[global.currentIdx] : null;
   }
@@ -218,124 +159,19 @@
     return isAppleSong(song) && song.appleMode === 'full' ? song : null;
   }
 
-  function beatEnvelope(song, time) {
-    var beats = song.appleBeats || [];
-    var lo = 0, hi = beats.length - 1, found = -1;
-    while (lo <= hi) { var mid = (lo + hi) >> 1; if (beats[mid] <= time) { found = mid; lo = mid + 1; } else hi = mid - 1; }
-    if (found < 0) return 0;
-    var since = time - beats[found];
-    return (song.appleBeatStrength[found] || 0.5) * Math.exp(-since / 0.12);
-  }
-
-  function visualsActive() {
-    var media = global.audio;
-    return !!(currentAppleFull() && media && !media.paused);
-  }
-
-  function liveTapFrame() { return tap.frame && performance.now() - tap.at < 300 ? tap.frame : null; }
-
-  function fillFrequency(array) {
-    var live = prefs.beatSource === 'system-audio' && liveTapFrame();
-    if (live) {
-      for (var j = 0; j < array.length; j++) array[j] = live.f[Math.min(live.f.length - 1, Math.floor(j * live.f.length / array.length))];
-      return;
+  // A plain, non-animated playback view while using Apple Music.
+  function setApplePlaybackMode(on) {
+    document.documentElement.classList.toggle('dm-apple-playback', !!on);
+    var notice = document.getElementById('dm-apple-playback-notice');
+    if (!notice) {
+      notice = document.createElement('div');
+      notice.id = 'dm-apple-playback-notice';
+      notice.setAttribute('role', 'status');
+      (document.body || document.documentElement).appendChild(notice);
     }
-    var song = currentAppleFull();
-    var time = global.audio ? global.audio.currentTime : 0;
-    var hit = beatEnvelope(song, time);
-    var sway = 0.5 + 0.5 * Math.sin(time * 0.9);
-    var length = array.length;
-    for (var i = 0; i < length; i++) {
-      var position = i / length;
-      var bass = i < 8 ? 0.34 + 0.62 * hit : 0;
-      var body = position < 0.14 ? (0.26 + 0.16 * sway + 0.22 * hit) * (1 - position * 2.4) : 0;
-      var air = (0.12 + 0.08 * sway + 0.1 * hit) * Math.max(0, 1 - position * 1.6);
-      var value = Math.max(bass, body, air) * (0.92 + Math.random() * 0.08);
-      array[i] = Math.max(0, Math.min(255, Math.round(value * 255)));
-    }
+    notice.textContent = t('appleMusic.localVisualsOnly', 'Apple Music playback · Visuals and lyrics are for local files. Use system volume controls.');
+    notice.hidden = !on;
   }
-
-  function fillTimeDomain(array) {
-    var live = prefs.beatSource === 'system-audio' && liveTapFrame();
-    if (live && live.t) {
-      for (var j = 0; j < array.length; j++) array[j] = live.t[Math.min(live.t.length - 1, Math.floor(j * live.t.length / array.length))];
-      return;
-    }
-    var song = currentAppleFull();
-    var time = global.audio ? global.audio.currentTime : 0;
-    var amplitude = 0.12 + 0.5 * beatEnvelope(song, time);
-    for (var i = 0; i < array.length; i++) {
-      var wave = Math.sin(i / array.length * Math.PI * 6 + time * 40) * 0.7 + (Math.random() - 0.5) * 0.3;
-      array[i] = Math.max(0, Math.min(255, Math.round(128 + wave * amplitude * 127)));
-    }
-  }
-
-  (function installSpectrumFeed() {
-    var proto = global.AnalyserNode && global.AnalyserNode.prototype;
-    if (!proto || proto.__dailyMusicAppleFeed) return;
-    var frequency = proto.getByteFrequencyData;
-    var timeDomain = proto.getByteTimeDomainData;
-    proto.getByteFrequencyData = function (array) { return visualsActive() ? fillFrequency(array) : frequency.call(this, array); };
-    proto.getByteTimeDomainData = function (array) { return visualsActive() ? fillTimeDomain(array) : timeDomain.call(this, array); };
-    Object.defineProperty(proto, '__dailyMusicAppleFeed', { value: true });
-  })();
-
-  // ---------- Lyrics (LRCLIB through the native side) ----------
-  function applyLateLyric(song, token) {
-    if (!song.lyric || typeof global.applyFetchedLyricResponse !== 'function') return;
-    if (currentSong() !== song || (typeof global.trackSwitchToken === 'number' && token !== global.trackSwitchToken)) return;
-    global.applyFetchedLyricResponse(song, token, { lyric: song.lyric }, { persist: false });
-  }
-
-  // Lyrics without timing are spread across the song (longer lines get more time),
-  // so they still scroll with the music instead of not showing at all.
-  function spreadPlainLyrics(plain, duration) {
-    var lines = String(plain || '').split(/\r?\n/).map(function (line) { return line.trim(); }).filter(Boolean);
-    duration = Number(duration) || 0;
-    if (!lines.length || duration <= 0) return '';
-    var start = Math.min(12, duration * 0.06);
-    var end = Math.max(start + 1, duration * 0.94);
-    var weights = lines.map(function (line) { return line.length + 6; });
-    var total = weights.reduce(function (sum, w) { return sum + w; }, 0);
-    var at = start;
-    return lines.map(function (line, index) {
-      var stamp = '[' + String(Math.floor(at / 60)).padStart(2, '0') + ':' + (at % 60).toFixed(2).padStart(5, '0') + ']';
-      at += (end - start) * weights[index] / total;
-      return stamp + line;
-    }).join('\n');
-  }
-
-  function fetchLyrics(song) {
-    if (!lyricsOn()) return Promise.resolve(null);
-    if (song.appleLyricsFetch) return song.appleLyricsFetch;
-    song.appleLyricsFetch = Native.call('lyrics.get', { id: String(song.appleMusicId || ''), title: song.name, artist: song.artist, album: song.album, duration: song.duration }).then(function (result) {
-      if (!result) return null;
-      song.lyric = result.synced || spreadPlainLyrics(result.plain, song.duration);
-      song.lyricSource = song.lyric ? 'lrclib' : '';
-      song.lyricEstimated = !result.synced && !!song.lyric;
-      song.appleInstrumental = result.instrumental === true;
-      return result;
-    }).catch(function () {
-      // The lyrics service could not be reached; try again the next time the song plays.
-      song.appleLyricsFetch = null;
-      return null;
-    });
-    return song.appleLyricsFetch;
-  }
-
-  // The local lyric pipeline would try on-device captions on the silent stand-in.
-  (function wrapLyricsRuntime() {
-    var runtime = global.MineRadioLyricsRuntime;
-    if (!runtime || runtime.__dailyMusicApple) return;
-    var wrapped = Object.assign({}, runtime, {
-      resolveLocalTrack: function (track, context) {
-        if (!isAppleSong(track)) return runtime.resolveLocalTrack(track, context);
-        return Promise.resolve(track.lyric ? { lyric: track.lyric, source: 'lrclib' } : { kind: 'fallback' });
-      },
-      __dailyMusicApple: true
-    });
-    global.MineRadioLyricsRuntime = Object.freeze(wrapped);
-  })();
 
   // ---------- Keeping the stand-in and Apple's player in step ----------
   var sync = { nativeId: '', status: 'stopped', time: 0, requestedId: '', hold: false, ownSeek: null, ownPauseUntil: 0, ownPlayUntil: 0, userSeek: null };
@@ -437,8 +273,7 @@
     if (sync.status === 'playing' && !song.appleStation && Math.abs(media.currentTime - sync.time) > 0.4) followSeek(media, sync.time);
   });
 
-  // Safety net: once a second the page checks it is doing what Apple's player is doing, so the
-  // lyrics and visuals can never be left frozen while the song plays (or running while it's paused).
+  // Safety net: keep the standard playback controls in step with Apple's player.
   setInterval(function () {
     var song = currentAppleFull(), media = global.audio;
     if (!song || !media || song.appleStation || draggingProgress() || sync.hold || media.ended) return;
@@ -452,7 +287,7 @@
     }
   }, 1000);
 
-  // Radio: show the song that's on now in the player bar and lyrics title.
+  // Radio: show the current song in the player bar.
   function updateStationTrack(song, now) {
     var title = String(now.title || '');
     if (!title || song.stationNowTitle === title + '|' + (now.artist || '')) return;
@@ -466,36 +301,17 @@
     });
   }
 
-  async function prepareAppleSong(song, token) {
-    if (song.appleStation) {
-      if (!(account.authorization === 'authorized' && account.canPlayCatalog)) {
-        throw Object.assign(new Error('Radio needs a subscription'), { code: 'APPLE_MUSIC_PREVIEW_UNAVAILABLE' });
-      }
-      song.appleMode = 'full';
-      song.localUrl = silentWavUrl(MAX_PROXY_SECONDS);
-      useBeatMap(song, buildTempoBeatMap(null, MAX_PROXY_SECONDS));
-      return;
-    }
+  async function prepareAppleSong(song) {
     var playable = account.authorization === 'authorized' && account.canPlayCatalog && song.appleMusicPlayable !== false;
-    var lyrics = fetchLyrics(song);
-    var tempo = withTimeout(Native.call('tempo.get', { title: song.name, artist: song.artist }).catch(function () { return null; }), 2500);
-    if (playable) {
-      song.appleMode = 'full';
-      song.localUrl = silentWavUrl(song.duration);
-    } else {
-      // Without a subscription Apple only allows 30-second previews. Those are
-      // ordinary audio files, so Daily Music plays them itself.
-      var preview = song.appleMusicPreviewUrl ? await Native.call('appleMusic.preview', { id: song.appleMusicId, url: song.appleMusicPreviewUrl }).catch(function () { return null; }) : null;
-      if (!preview || !preview.url) throw Object.assign(new Error('Apple Music preview unavailable'), { code: 'APPLE_MUSIC_PREVIEW_UNAVAILABLE' });
-      song.appleMode = 'preview';
-      song.localUrl = preview.url;
-      toast(t('appleMusic.previewOnly', '没有 Apple Music 订阅：正在播放 30 秒试听'));
-    }
-    var tempoResult = await tempo;
-    useBeatMap(song, buildTempoBeatMap(tempoResult && tempoResult.bpm, song.appleMode === 'preview' ? 30 : song.duration));
-    await withTimeout(lyrics, 2500);
-    // Lyrics that arrive after playback starts are shown as soon as they land.
-    lyrics.then(function () { setTimeout(function () { applyLateLyric(song, token); }, 400); });
+    if (!playable) throw Object.assign(new Error('Apple Music subscription required'), { code: 'APPLE_MUSIC_PREVIEW_UNAVAILABLE' });
+    // Never retrieve preview audio or use Apple metadata for third-party lyric/tempo lookups.
+    song.appleMode = 'full';
+    song.localUrl = silentWavUrl(song.appleStation ? MAX_PROXY_SECONDS : song.duration);
+    song.lyric = '';
+    song.lyricSource = '';
+    delete song.appleLyricsFetch;
+    delete song.appleBeats;
+    delete song.appleBeatStrength;
   }
 
   // Apple songs are prepared here, not by the online-provider pipeline (which
@@ -518,9 +334,12 @@
       if (!global.audio) { global.audio = new Audio(); global.audio.crossOrigin = 'anonymous'; }
       attachAudio(global.audio);
       if (isAppleSong(song)) {
+        setApplePlaybackMode(true);
         try {
-          await prepareAppleSong(song, token);
+          await prepareAppleSong(song);
         } catch (error) {
+          stopNative();
+          if (global.audio && !global.audio.paused) global.audio.pause();
           toast(error && error.code === 'APPLE_MUSIC_PREVIEW_UNAVAILABLE'
             ? t('appleMusic.needsSubscription', '播放完整歌曲需要 Apple Music 订阅')
             : t('appleMusic.playbackFailed', 'Apple Music 播放出错'));
@@ -531,6 +350,7 @@
         else if (sync.requestedId && sync.requestedId !== song.appleMusicId) { sync.requestedId = ''; }
       } else {
         stopNative();
+        setApplePlaybackMode(false);
       }
       return original.apply(this, arguments);
     };
@@ -545,11 +365,9 @@
     var badges = document.getElementById('control-title-badges');
     if (badges && song.name) badges.innerHTML = '<span class="tag-source apple-music">APPLE MUSIC</span>';
     var quality = document.getElementById('quality-btn-label');
-    if (quality) quality.textContent = song.appleMode === 'preview' ? 'PREVIEW' : 'APPLE';
+    if (quality) quality.textContent = 'APPLE';
     var button = document.getElementById('quality-btn');
-    if (button) button.title = song.appleMode === 'preview'
-      ? t('appleMusic.qualityPreview', 'Apple Music 30 秒试听')
-      : t('appleMusic.qualityFull', 'Apple Music 播放，由 Apple 的播放器输出声音');
+    if (button) button.title = t('appleMusic.qualityFull', 'Apple Music 播放，由 Apple 的播放器输出声音');
   }
   ['updateControlTrackInfo', 'updatePlaybackQualityUi'].forEach(function (name) {
     var original = global[name];
@@ -730,7 +548,9 @@
         var agree = el('button', 'am-primary', t('googleConsent.agree', '同意并继续'));
         agree.type = 'button';
         agree.setAttribute('data-apple-consent', 'accept');
-        agree.addEventListener('click', function () { Native.agree(); render(); });
+        agree.addEventListener('click', function () { Native.agree();
+          render();
+        });
         box.appendChild(agree);
         var policy = el('a', 'am-link', t('privacy.policy', '隐私政策'));
         policy.href = '../../web-privacy.html#apple-music'; policy.target = '_blank'; policy.rel = 'noopener';
@@ -742,7 +562,14 @@
       var space = el('div', 'am-signin-slot');
       box.appendChild(space);
       container.appendChild(box);
-      Native.signInSlot(space).catch(function () { space.textContent = t('appleMusic.authorizeFailed', '无法连接 Apple Music'); });
+      Native.signInSlot(space).catch(function () {
+        if (!space.isConnected || space.childNodes.length) return;
+        space.appendChild(el('p', 'am-notice', t('appleMusic.authorizeFailed', '无法连接 Apple Music')));
+        var again = el('button', 'am-primary', t('providers.retry', '重试'));
+        again.type = 'button'; again.setAttribute('data-apple-retry', '');
+        again.addEventListener('click', render);
+        space.appendChild(again);
+      });
       return false;
     }
     box.appendChild(el('p', 'am-connected', t('appleMusic.connected', '已连接 Apple Music')));
@@ -750,7 +577,7 @@
     if (account.catalogReady === false) {
       box.appendChild(el('p', 'am-notice', setupNeededText()));
     } else if (!account.canPlayCatalog) {
-      var note = el('p', 'am-notice', t('appleMusic.noSubscription', '此账号没有 Apple Music 订阅：歌曲只能播放 30 秒试听。'));
+      var note = el('p', 'am-notice', t('appleMusic.noSubscription', '此账号没有 Apple Music 订阅：播放歌曲需要订阅。'));
       box.appendChild(note);
       if (account.canBecomeSubscriber) {
         var subscribe = el('button', 'am-secondary', t('appleMusic.subscribe', '订阅 Apple Music'));
@@ -774,14 +601,7 @@
 
   function settingsSection(container) {
     var box = el('div', 'am-settings');
-    var lyrics = el('label', 'am-toggle');
-    var lyricsInput = el('input'); lyricsInput.type = 'checkbox'; lyricsInput.checked = lyricsOn();
-    lyricsInput.addEventListener('change', function () {
-      global.MineRadioLrclib.setEnabled(lyricsInput.checked).then(function (on) { lyricsInput.checked = on; });
-    });
-    lyrics.appendChild(lyricsInput);
-    lyrics.appendChild(el('span', '', t('appleMusic.lyricsToggle', '显示 Apple Music 歌曲的同步歌词（来自 LRCLIB）')));
-    box.appendChild(lyrics);
+    box.appendChild(el('p', 'am-hint', t('appleMusic.localVisualsOnly', 'Apple Music playback · Visuals and lyrics are for local files. Use system volume controls.')));
     var done = el('button', 'am-primary am-done', t('appleMusic.done', '完成'));
     done.type = 'button';
     done.addEventListener('click', closePanel);
@@ -834,16 +654,6 @@
     return true;
   }
   function closePanel() { if (modal) modal.hidden = true; Native.signInSlot(null); lib.open = false; lib.playlist = null; }
-
-  function updateAudioTap() {
-    var want = prefs.beatSource === 'system-audio';
-    if (want === tap.running) return;
-    tap.running = want;
-    Native.call(want ? 'audioTap.start' : 'audioTap.stop').catch(function (error) {
-      tap.running = false;
-      if (want) toast(t('appleMusic.systemAudioFailed', '无法分析系统音频，已改用节拍速度估算'));
-    });
-  }
 
   // Apple Music in Daily Music's top search bar, once you're signed in.
   function searchCatalog(query, page) {
@@ -917,18 +727,16 @@
     close: closePanel,
     refreshStatus: refreshStatus,
     playItems: playItems,
-    buildTempoBeatMap: buildTempoBeatMap,
     getAccount: function () { return Object.assign({}, account); },
     fixText: fixText,
     subscribe: function (fn) { stateListeners.add(fn); return function () { stateListeners.delete(fn); }; },
     getSync: function () { return Object.assign({}, sync); }
   });
 
-  if (global.MineRadioI18n && typeof global.MineRadioI18n.subscribe === 'function') global.MineRadioI18n.subscribe(function () { render(); });
+  if (global.MineRadioI18n && typeof global.MineRadioI18n.subscribe === 'function') global.MineRadioI18n.subscribe(function () { render(); if (document.documentElement.classList.contains('dm-apple-playback')) setApplePlaybackMode(true); });
 
   function start() {
     refreshStatus();
-    if (prefs.beatSource === 'system-audio') updateAudioTap();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();

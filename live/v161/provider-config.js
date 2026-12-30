@@ -4,5 +4,5 @@
   var providers = {};
   Object.keys(raw).forEach(function(id){ providers[id] = Object.freeze(raw[id]); });
   providers = Object.freeze(providers);
-  global.MineRadioProviderConfig = Object.freeze({ version: "1.6.0", providers: providers, netease: providers.netease });
+  global.MineRadioProviderConfig = Object.freeze({ version: "1.6.1", providers: providers, netease: providers.netease });
 })(globalThis);

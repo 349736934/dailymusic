@@ -74,7 +74,7 @@
         title.id = 'mineradio-local-consent-title';
         title.setAttribute('data-i18n', 'privacy.title'); title.textContent = mineRadioT('privacy.title', '音乐默认只留在本机');
         var disclosure = document.createElement('p');
-        disclosure.setAttribute('data-i18n', 'privacy.disclosure'); disclosure.textContent = mineRadioT('privacy.disclosure', 'Daily Music 只处理您主动选择的音乐。音频、元数据、封面、歌词和生成的字幕保存在此 Chrome 个人资料中。除非您开启可选功能，否则不会上传任何内容：Google 备份会把歌曲复制到您自己的 Google 云端硬盘，在线歌词会把歌曲信息发送到 lrclib.net，Apple Music 会把您的搜索和播放发送给 Apple。自动字幕可能不准确。');
+        disclosure.setAttribute('data-i18n', 'privacy.disclosure'); disclosure.textContent = mineRadioT('privacy.disclosure', 'Daily Music 只处理您主动选择的音乐。音频、元数据、封面、歌词和生成的字幕保存在此 Chrome 个人资料中。除非您开启可选功能，否则不会上传任何内容：Google 备份会把歌曲复制到您自己的 Google 云端硬盘，在线歌词会把歌名、歌手、专辑和时长发送到 lrclib.net，Apple Music 会把您的搜索和播放发送给 Apple。自动字幕可能不准确。');
 
         var actions = document.createElement('div');
         actions.className = 'mineradio-local-consent-actions';
@@ -1296,7 +1296,19 @@
     return originalFetch(input, Object.assign({}, init || {}, { credentials: 'omit' }));
   }
 
+  // The other exception: online lyrics, once the person has agreed to them. Only LRCLIB's two
+  // lookups, without cookies or credentials.
+  var LYRICS_API = /^https:\/\/lrclib\.net\/api\/(get|search)\?/;
+  function lyricsFetch(input, init) {
+    var raw = typeof input === 'string' ? input : input && input.url || '';
+    if (!LYRICS_API.test(String(raw))) return Promise.reject(new TypeError(mineRadioT('errors.networkBlocked', 'MineRadio 本地版会阻止所有外部网络请求')));
+    var lyrics = window.MineRadioLrclib;
+    if (!lyrics || !lyrics.readPreference()) return Promise.reject(new TypeError('LYRICS_OFF'));
+    return originalFetch(input, Object.assign({}, init || {}, { credentials: 'omit', referrerPolicy: 'no-referrer' }));
+  }
+
   window.MineradioLocal = {
+    lyricsFetch: lyricsFetch,
     chooseLocalMusic: chooseLocalMusic,
     reconnectLibrary: reconnectLibrary,
     listTracks: listTracks,
@@ -1387,50 +1399,49 @@
   });
 })();
 
-// Online lyrics switch (LRCLIB) in the Lyrics panel. Turning it on asks Chrome for
-// lrclib.net; turning it off gives that access back.
+// Online lyrics switch (LRCLIB) in the Lyrics panel.
 (function wireOnlineLyricsSwitch() {
   'use strict';
+  if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
   function t(key, fallback) { return typeof window.mineRadioT === 'function' ? window.mineRadioT(key, fallback) : fallback; }
   function toast(message) { if (typeof window.showToast === 'function') window.showToast(message); }
-  function paint(seg, on) {
-    seg.querySelectorAll('button[data-online]').forEach(function (button) {
+  function paint(on) {
+    document.querySelectorAll('#lyric-online-seg button[data-online]').forEach(function (button) {
       var active = (button.getAttribute('data-online') === 'on') === !!on;
       button.classList.toggle('active', active);
       button.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
   }
-  // Re-check the song that is playing so its lyrics appear without restarting it.
+  // Look again for the song that is playing, so its lyrics appear without restarting it.
   function refreshCurrentSong() {
     try {
       var queue = window.playQueue;
       var song = Array.isArray(queue) && typeof window.currentIdx === 'number' ? queue[window.currentIdx] : null;
-      if (!song || (typeof window.isUsableTimedLocalLyric === 'function' && window.isUsableTimedLocalLyric(song.lyric))) return;
-      if (typeof window.applyLocalTrackLyricOnDemand === 'function' && song.localFileId) {
-        window.applyLocalTrackLyricOnDemand(song, window.trackSwitchToken);
-      }
+      if (!song || !song.localFileId || typeof window.applyLocalTrackLyricOnDemand !== 'function') return;
+      var made = /caption|transcribed/i.test(String(song.lyricSource || ''));
+      if (!made && typeof window.isUsableTimedLocalLyric === 'function' && window.isUsableTimedLocalLyric(song.lyric)) return;
+      if (made) { song.lyric = ''; song.lyricSource = ''; }
+      window.applyLocalTrackLyricOnDemand(song, window.trackSwitchToken);
     } catch (_) {}
   }
+  window.addEventListener('daily-music-lyrics', function (event) {
+    var on = !!(event.detail && event.detail.on);
+    paint(on);
+    if (on) refreshCurrentSong();
+  });
   function init() {
-    if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
     var seg = document.getElementById('lyric-online-seg');
     var lrclib = window.MineRadioLrclib;
     if (!seg || !lrclib) return;
-    lrclib.isEnabled().then(function (on) { paint(seg, on); });
+    paint(lrclib.readPreference());
     seg.addEventListener('click', function (event) {
       var button = event.target && event.target.closest ? event.target.closest('button[data-online]') : null;
       if (!button) return;
-      var want = button.getAttribute('data-online') === 'on';
-      // Called straight from the click so Chrome can show its permission prompt.
-      lrclib.setEnabled(want).then(function (on) {
-        paint(seg, on);
-        if (want && on) { toast(t('lyrics.onlineEnabled', '在线歌词已开启')); refreshCurrentSong(); }
-        else if (want) toast(t('lyrics.onlineDenied', 'Chrome 未允许访问 lrclib.net，在线歌词保持关闭'));
-        else toast(t('lyrics.onlineDisabled', '在线歌词已关闭'));
+      lrclib.setEnabled(button.getAttribute('data-online') === 'on').then(function (on) {
+        toast(on ? t('lyrics.onlineEnabled', '在线歌词已开启') : t('lyrics.onlineDisabled', '在线歌词已关闭'));
       });
     });
   }
-  if (typeof document === 'undefined') return;
-  if (document.readyState === 'loading' && typeof document.addEventListener === 'function') document.addEventListener('DOMContentLoaded', init, { once: true });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
   else init();
 })();

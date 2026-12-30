@@ -7,13 +7,13 @@
 (function (global) {
   var PAGE = new URL('../../apple-music.html', document.baseURI).href;
   var ORIGIN = global.location.origin;
-  var USED_KEY = 'dm-apple-music-used', AGREED_KEY = 'dm-apple-music-consent-v1';
+  var USED_KEY = 'dm-apple-music-used', AGREED_KEY = 'dm-apple-music-consent-v2';
   if (global.DailyMusicNative) return;
 
-  // The Account list: Apple Music, Google sync (in the Chrome extension), Spotify and 网易云音乐 as Coming Soon.
+  // Only supported integrations are shown in the public Chrome release.
   global.MineRadioAccountPinnedFirstId = 'apple-music';
-  global.MineRadioAccountProviderOrder = ['apple-music', 'google', 'spotify', 'netease'];
-  global.MineRadioAccountHiddenProviderIds = ['qishui', 'qq', 'kugou'];
+  global.MineRadioAccountProviderOrder = ['apple-music', 'google'];
+  global.MineRadioAccountHiddenProviderIds = ['qishui', 'qq', 'kugou', 'spotify', 'netease'];
   global.MineRadioComingSoonProviderIds = ['netease', 'spotify', 'qishui'];
 
   var listeners = Object.create(null), waiting = Object.create(null);
@@ -95,20 +95,13 @@
     return Promise.resolve();
   }
 
-  var lyrics = null;
-  async function findLyrics(p) {
-    var api = global.MineRadioLrclib;
-    if (!api) return null;
-    lyrics = lyrics || api.create();
-    var got = await lyrics.lookup({ title: p.title, artist: p.artist, album: p.album, duration: p.duration });
-    if (got && (got.synced || got.plain) || !p.id || !/[A-Za-z]/.test(p.artist || '')) return got;
-    // Apple's English names for Chinese artists find nothing; try the Chinese ones.
-    var names = (await ask('appleMusic.localizedNames', p).catch(function () { return null; }) || {}).names || [];
-    for (var i = 0; i < names.length; i++) {
-      var more = await lyrics.lookup({ title: names[i].title, artist: names[i].artist, album: names[i].album, duration: p.duration }).catch(function () { return null; });
-      if (more && (more.synced || more.plain)) return more;
-    }
-    return got;
+  function disconnect() {
+    setUsed(false); setFlag(AGREED_KEY, false);
+    if (frame) frame.remove(); frame = null; ready = null;
+    Object.keys(waiting).forEach(function (id) {
+      var pending = waiting[id]; clearTimeout(pending.timer); delete waiting[id];
+      pending.reject(failure('APPLE_MUSIC_DISCONNECTED'));
+    });
   }
 
   function call(method, params) {
@@ -118,20 +111,20 @@
         if (!used()) return Promise.resolve(Object.assign({}, SIGNED_OUT));
         return ask(method, params);
       case 'appleMusic.signOut':
-        return ask(method, params).then(function (status) {
-          // Signed out: Apple's frame goes away and isn't loaded again until you agree again.
-          setUsed(false); setFlag(AGREED_KEY, false);
-          if (frame) frame.remove(); frame = null; ready = null;
-          return status;
+        if (!frame) { disconnect(); return Promise.resolve(Object.assign({}, SIGNED_OUT)); }
+        // Stop the local connection even if the remote sign-out fails.
+        return ask(method, params, 12000).then(function () {
+          disconnect(); return Object.assign({}, SIGNED_OUT);
+        }, function () {
+          disconnect(); return Object.assign({}, SIGNED_OUT, { remoteSignOutUnconfirmed: true });
         });
       case 'appleMusic.stop':
       case 'appleMusic.pause':
         return frame ? ask(method, params) : Promise.resolve({});
-      case 'appleMusic.preview':
-        return /^https:\/\/[a-z0-9.-]+\.(?:apple|itunes\.apple|mzstatic)\.com\//i.test(params.url || '')
-          ? Promise.resolve({ url: params.url }) : Promise.reject(failure('APPLE_MUSIC_PREVIEW_UNAVAILABLE'));
-      case 'lyrics.get': return findLyrics(params);
+      case 'appleMusic.preview': return Promise.reject(failure('APPLE_MUSIC_PREVIEW_UNAVAILABLE'));
+      case 'lyrics.get': return Promise.resolve(null);
       case 'tempo.get': return Promise.resolve({ bpm: 0 });
+      case 'appleMusic.localizedNames': return Promise.reject(failure('UNKNOWN_METHOD', method));
       case 'app.openURL':
         if (/^https:\/\//i.test(params.url || '')) global.open(params.url, '_blank', 'noopener');
         return Promise.resolve({});

@@ -10,6 +10,8 @@
     if (u.indexOf('skull-decimation-points.bin') >= 0) return realFetch('assets/skull-points.json').then(function (r) { return r.json(); }).then(function (j) {
       return new Response(Uint8Array.from(atob(j.data), function (c) { return c.charCodeAt(0); }).buffer);
     });
+    /* web version: lyrics, which extension-local.js lets through only after the person agrees */
+    if (/\/web\//.test(g.location.pathname) && /^https:\/\/lrclib\.net\/api\//.test(u)) return realFetch(url, opts);
     if (/^\/|^https?:/.test(u) && u.indexOf(g.location.origin) !== 0) return Promise.resolve(json({}));
     if (u.charAt(0) === '/') return Promise.resolve(json({}));
     return realFetch(url, opts);

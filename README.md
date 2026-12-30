@@ -9,9 +9,8 @@
 - Ten visual effects, including Christmas Galaxy, Planet, Tunnel and Vinyl
 - Full-screen synced lyrics that light up word by word
 - Plays MP3, FLAC, WAV, M4A, AAC, OGG and Opus files, and reads LRC lyrics
-- Signs in to Apple Music (web version now, Chrome extension from version 1.6)
+- Signs in to Apple Music (web version now, Chrome extension from version 1.6.1). Visuals and lyrics are for your own files
 - Google sync in the Chrome extension saves every change to your own Google Drive
-- Spotify and NetEase Cloud Music: coming soon
 - Works offline as a Chrome extension, or online with nothing to install
 - No ads and no tracking
 

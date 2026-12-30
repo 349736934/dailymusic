@@ -35,3 +35,6 @@ MineRadio name, MR logo, original interface design, particle visuals, and
 cinematic camera expression belong to their respective creator(s), as described
 in the source notices. Emily is credited by the upstream project as a
 co-creator/inspiration for the early visual foundation and `emily` preset.
+
+live/v161/lyrics/simplified.js uses character pairs from Open Chinese Convert
+(OpenCC, https://github.com/BYVoid/OpenCC), Apache License 2.0.

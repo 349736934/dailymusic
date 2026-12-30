@@ -8,6 +8,7 @@
     if (document.getElementById('dm-visuals-unavailable')) return;
     var box = document.createElement('section');
     box.id = 'dm-visuals-unavailable';
+    box.className = 'dm-note';
     box.setAttribute('role', 'status');
     var title = document.createElement('strong'), body = document.createElement('p'), ok = document.createElement('button');
     ok.type = 'button';
