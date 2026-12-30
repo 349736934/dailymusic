@@ -31,7 +31,7 @@ test('generated Chrome package contains the complete specialized visual subsyste
 test('generated scripts and HTML remain safe under the Manifest V3 CSP', () => {
   const manifest = JSON.parse(fs.readFileSync(generated('manifest.json'), 'utf8'));
   assert.equal(manifest.manifest_version, 3);
-  assert.equal(manifest.version, '1.6.2');
+  assert.equal(manifest.version, '1.6.3');
   assert.equal(manifest.content_security_policy.extension_pages, "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; frame-src 'self' https://349736934.github.io");
   assert.deepEqual(manifest.permissions, ['identity']);
   assert.equal(manifest.host_permissions, undefined);

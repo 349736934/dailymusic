@@ -1,6 +1,6 @@
 # Daily Music for Chrome notices
 
-Daily Music 1.6.2 (formerly MineRadio Local) is a modified browser edition of MineRadio. Upstream copyright (C) 2026
+Daily Music 1.6.3 (formerly MineRadio Local) is a modified browser edition of MineRadio. Upstream copyright (C) 2026
 XxHuberrr. This distribution is licensed under GPL-3.0-only; see `LICENSE`.
 
 The extension preserves the upstream MineRadio renderer, interface, lyrics,
@@ -38,7 +38,7 @@ modifications and required build scripts, available in accordance with the
 license. Upstream project: https://github.com/XxHuberrr/Mineradio .
 The upstream link alone is not a source distribution for this modified build.
 The complete source for this version is at
-https://github.com/349736934/dailymusic/tree/chrome-v1.6.2 .
+https://github.com/349736934/dailymusic/tree/chrome-v1.6.3 .
 
 MineRadio name, MR logo, original interface design, particle visuals, and
 cinematic camera expression belong to their respective creator(s), as described

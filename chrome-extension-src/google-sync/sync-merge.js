@@ -48,7 +48,7 @@
     });
     var merged = {
       schemaVersion: 1,
-      appVersion: '1.6.2',
+      appVersion: '1.6.3',
       replicaId: local.replicaId,
       exportedAt: Math.max(Date.now(), local.exportedAt, remote.exportedAt),
       settings: settings,

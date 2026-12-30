@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.3 — 2026-12-30
+
+- Visuals are back for Apple Music. Daily Music can't hear Apple's player, so they move to a made-up
+  beat, not the song's own. Nothing is recorded, analyzed or looked up to make it. The Apple Music
+  panel has a switch to turn them off. Lyrics and captions are still for local files only.
+
 ## 1.6.2 — 2026-12-30
 
 - Google backup: signing out now stops everything at once, in every open tab. An upload,

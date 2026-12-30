@@ -406,7 +406,7 @@ body.am-browser-open .amb-browser {
 #dm-apple-music-frame.is-shown { z-index: 2147483647; opacity: 1; pointer-events: auto; }
 .am-signin-slot { align-self: stretch; width: 100%; height: 92px; margin-top: 6px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 
-/* Local-only visual media: keep Apple Music in a conventional playback view. */
+/* dm-apple-song: controls that can't work with Apple's player. dm-apple-playback: visuals switched off, a plain player. */
 html.dm-apple-playback #canvas-container,
 html.dm-apple-playback #dm-tree-layer,
 html.dm-apple-playback #pulse-grid-layer,
@@ -416,18 +416,18 @@ html.dm-apple-playback #wallpaper-engine-glass-sampler,
 html.dm-apple-playback #album-bg,
 html.dm-apple-playback #album-bg-next,
 html.dm-apple-playback #idle-guide-canvas,
-html.dm-apple-playback #stage-lyrics,
+html.dm-apple-song #stage-lyrics,
 html.dm-apple-playback #hand-canvas,
 html.dm-apple-playback #fx-panel,
 html.dm-apple-playback #fx-fab,
 html.dm-apple-playback #fx-fab-hide-btn,
-html.dm-apple-playback #lyric-timing-control,
+html.dm-apple-song #lyric-timing-control,
 html.dm-apple-playback #visual-guide-btn,
 html.dm-apple-playback #diy-mode-btn,
 html.dm-apple-playback #fullscreen-diy-zone,
-html.dm-apple-playback #cuefield-automix-btn,
-html.dm-apple-playback #quality-control,
-html.dm-apple-playback #volume-control,
+html.dm-apple-song #cuefield-automix-btn,
+html.dm-apple-song #quality-control,
+html.dm-apple-song #volume-control,
 html.dm-apple-playback #visual-guide {
   display: none !important;
 }

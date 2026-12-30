@@ -162,8 +162,12 @@ test('all nine visuals and the Christmas Galaxy draw, react and free their memor
       const before = { ...renderer.info.memory };
       for (let round = 0; round < 6; round += 1) for (const preset of [7, 8, 6, 0]) { setPreset(preset); await wait(700); }
       await wait(2500);
-      return { before, after: { ...renderer.info.memory }, layers: document.querySelectorAll('#pulse-grid-layer').length, terrain: !!scene.getObjectByName('sound-terrain') };
+      // The drawing loop removes it, and that loop is slow without a graphics card.
+      let waited = 2500;
+      while (document.querySelector('#pulse-grid-layer') && waited < 20000) { await wait(250); waited += 250; }
+      return { waited, before, after: { ...renderer.info.memory }, layers: document.querySelectorAll('#pulse-grid-layer').length, terrain: !!scene.getObjectByName('sound-terrain') };
     });
+    if (process.env.SCREENSHOTS) console.error('Pulse Grid gone after', memory.waited, 'ms');
     assert.equal(memory.layers, 0, 'Pulse Grid leaves the page when another visual is chosen');
     assert.equal(memory.terrain, false);
     assert.ok(memory.after.geometries <= memory.before.geometries + 3, JSON.stringify(memory));
@@ -400,12 +404,33 @@ test('Apple Music: nothing loads before consent; sign in, search, play, control 
     const calls = () => frame.evaluate(() => window.__mk.map((entry) => entry[0]));
     await page.waitForTimeout(1500);
     assert.ok((await calls()).includes('play'));
-    assert.equal(await page.evaluate(() => document.documentElement.classList.contains('dm-apple-playback')), true, 'plain playback view, no visuals, lyrics or captions');
-    assert.equal(await page.evaluate(() => { const canvas = document.querySelector('#canvas-container'); return !canvas || getComputedStyle(canvas).display === 'none' || getComputedStyle(canvas).visibility === 'hidden' || getComputedStyle(canvas).opacity === '0'; }), true);
+    // The visuals run on the made-up beat: the picture is shown and the spectrum rises and falls.
+    const shown = (selector) => page.evaluate((id) => { const node = document.querySelector(id); return !!node && getComputedStyle(node).display !== 'none'; }, selector);
+    const bass = (count) => page.evaluate(async (samples) => {
+      const seen = [];
+      for (let i = 0; i < samples; i++) { analyser.getByteFrequencyData(frequencyData); seen.push(frequencyData[2]); await new Promise((next) => setTimeout(next, 50)); }
+      return { low: Math.min(...seen), high: Math.max(...seen) };
+    }, count);
+    assert.equal(await shown('#canvas-container'), true, 'the visuals are shown');
+    assert.equal(await shown('#fx-fab'), true, 'the Visuals button is shown');
+    assert.equal(await shown('#stage-lyrics'), false);
+    const moving = await bass(100);
+    assert.ok(moving.high > 90 && moving.high - moving.low > 45, `the made-up beat moves: ${JSON.stringify(moving)}`);
+    assert.ok(await page.evaluate(() => { analyser.getByteTimeDomainData(timeDomainData); return timeDomainData.some((value) => value !== 128); }));
+    if (process.env.SCREENSHOTS) await page.screenshot({ path: path.join(process.env.SCREENSHOTS, 'apple-music-visuals.png') });
+    // The switch in the Apple Music panel gives a plain player.
+    const flip = () => page.evaluate(() => { DailyMusicAppleMusic.open(); const box = document.getElementById('am-visuals-toggle'); box.click(); const on = box.checked; DailyMusicAppleMusic.close(); return on; });
+    assert.equal(await flip(), false);
+    assert.equal(await shown('#canvas-container'), false);
+    assert.equal((await bass(5)).high, 0, 'switched off: Apple Music is silent to the visuals');
+    assert.equal(await flip(), true);
+    assert.equal(await shown('#canvas-container'), true);
     assert.equal(await page.evaluate(() => lyricsLines.length), 0);
     assert.equal(app.net.lyricsAsked.length, 0, 'Apple Music names are not sent to LRCLIB');
-    await page.evaluate(() => { togglePlay(); }); await page.waitForTimeout(800);
-    assert.ok((await calls()).includes('pause'));
+    await page.evaluate(() => { togglePlay(); });
+    await frame.waitForFunction(() => window.__mk.some((entry) => entry[0] === 'pause'), null, { timeout: 5000, polling: 100 }); // hidden frame: no animation frames
+    assert.equal(await page.evaluate(() => audio.paused), true);
+    assert.equal((await bass(5)).high, 0, 'paused: no beat');
     await page.evaluate(() => { audio.currentTime = 60; }); await page.waitForTimeout(800);
     assert.ok((await calls()).includes('seek'));
 

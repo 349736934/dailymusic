@@ -30,7 +30,7 @@
       if (!global.DAILY_MUSIC_APPLE_TOKEN) return reject(fail('MUSICKIT_NOT_REGISTERED', 'No Apple Music token'));
       var give = setTimeout(function () { reject(fail('APPLE_MUSIC_UNREACHABLE', 'Apple Music did not answer')); }, 20000);
       function ready() {
-        Promise.resolve(global.MusicKit.configure({ developerToken: global.DAILY_MUSIC_APPLE_TOKEN, app: { name: 'Daily Music', build: '1.6.2' } }))
+        Promise.resolve(global.MusicKit.configure({ developerToken: global.DAILY_MUSIC_APPLE_TOKEN, app: { name: 'Daily Music', build: '1.6.3' } }))
           .then(function (instance) {
             clearTimeout(give);
             music = instance || global.MusicKit.getInstance();

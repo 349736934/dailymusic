@@ -144,7 +144,7 @@ test('the privacy policy in the package says what the code does', () => {
     /drive\.appdata/, /Limited Use/, /uploads automatically/, /about every ten minutes/, /asks you to agree/,
     /Signing out stops backup straight away in every Daily Music tab/, /remembers on your computer that you signed out/,
     /Delete hidden app data/, /MusicKit/, /349736934\.github\.io/, /LRCLIB/, /title, artist, album and length/,
-    /not recorded, downloaded, backed up, or analyzed/, /Made on your computer by a speech model included in the extension/,
+    /not recorded, downloaded, backed up, or analyzed/, /a beat Daily Music makes up on your computer/, /no lyrics or captions for Apple Music/, /Made on your computer by a speech model included in the extension/,
     /no analytics, ads or tracking/, /does not sell data/, /not directed at children under 13/, /A349736934a@gmail\.com/,
   ]) assert.match(policy, statement);
   assert.match(policy, /only code loaded from the internet is Apple.s player and the page that holds it/);

@@ -6,7 +6,8 @@
 // separate frame (apple/chrome-shell.js). Daily Music keeps its whole player working by playing a
 // silent stand-in track of the same length in its own audio element, kept in
 // step with Apple's player for standard playback controls and queue timing.
-// Apple Music is played without Daily Music's visualizer, lyrics, or captions.
+// Daily Music can't hear Apple Music, so the visuals move to a made-up beat, which can be switched
+// off. Apple Music never gets Daily Music's lyrics or captions.
 (function installDailyMusicAppleMusic(global) {
   var Native = global.DailyMusicNative;
   if (!Native || !Native.available) return;
@@ -159,9 +160,74 @@
     return isAppleSong(song) && song.appleMode === 'full' ? song : null;
   }
 
-  // A plain, non-animated playback view while using Apple Music.
+  // ---------- Made-up beat ----------
+  // Apple's player keeps its sound to itself. Instead of a frozen picture, the visuals get a drum
+  // pattern invented here. It is not the song's own beat: the speed and the changes come only from the
+  // song's ID, so a song always looks the same. Nothing is analyzed, looked up or sent.
+  var VISUALS_KEY = 'dm-apple-music-visuals-v1';
+  function visualsOn() { try { return global.localStorage.getItem(VISUALS_KEY) !== '0'; } catch (_) { return true; } }
+  function setVisualsOn(on) {
+    try { if (on) global.localStorage.removeItem(VISUALS_KEY); else global.localStorage.setItem(VISUALS_KEY, '0'); } catch (_) {}
+    setApplePlaybackMode(isAppleSong(currentSong()));
+  }
+  function chance(seed, step) { var x = Math.sin(seed * 12.9898 + step * 78.233) * 43758.5453; return x - Math.floor(x); }
+  function seedOf(song) {
+    var id = String(song.appleMusicId || ''), seed = 7;
+    for (var i = 0; i < id.length; i++) seed = (seed * 31 + id.charCodeAt(i)) % 9973;
+    return seed;
+  }
+  function madeUpBeat(song, time) {
+    var seed = seedOf(song), beat = 60 / (88 + Math.floor(chance(seed, 1) * 36));
+    var count = Math.floor(time / beat), into = time - count * beat, slot = count % 4, part = Math.floor(count / 32);
+    // Quieter and louder parts of eight bars, with a soft start.
+    var energy = (part === 0 ? 0.8 : 0.7 + 0.3 * chance(seed, part + 10)) * Math.min(1, 0.55 + time / 4);
+    var extra = chance(seed, count + 500) > 0.78 && into > beat / 2;
+    var kick = (slot % 2 === 0 || energy > 0.86 ? Math.exp(-into / 0.14) * (slot === 0 ? 1 : 0.84) : 0) + (extra ? 0.7 * Math.exp(-(into - beat / 2) / 0.15) : 0);
+    return {
+      energy: energy, kick: Math.min(1, kick) * energy,
+      snare: (slot % 2 ? Math.exp(-into / 0.10) : 0) * energy,
+      hat: Math.exp(-(time % (beat / 2)) / 0.045) * (0.45 + 0.55 * chance(seed, Math.floor(time / (beat / 2)) + 900)) * energy,
+      tune: 0.5 + 0.5 * Math.sin(time * 0.8 + seed), phrase: chance(seed, Math.floor(count / 2) + 2000)
+    };
+  }
+  function madeUpSong() {
+    var song = currentAppleFull(), media = global.audio;
+    return song && visualsOn() && media && !media.paused ? song : null;
+  }
+  function fillFrequency(song, array) {
+    var time = global.audio.currentTime, now = madeUpBeat(song, time), octaves = Math.log2(array.length);
+    for (var i = 0; i < array.length; i++) {
+      var pitch = Math.log2(i + 1) / octaves; // 0 for the lowest bin, 1 for the highest
+      var low = Math.exp(-Math.pow(pitch / 0.26, 2)) * (0.10 * now.energy + 0.80 * now.kick);
+      var middle = Math.exp(-Math.pow((pitch - 0.50) / 0.17, 2)) * (0.15 * now.energy * (0.5 + 0.5 * now.tune) + 0.34 * now.snare);
+      var note = Math.exp(-Math.pow((pitch - 0.42 - now.phrase * 0.24) / 0.035, 2)) * 0.26 * now.energy;
+      var high = Math.exp(-Math.pow((pitch - 0.86) / 0.12, 2)) * (0.10 * now.energy + 0.30 * now.hat + 0.14 * now.snare);
+      array[i] = Math.min(255, Math.round(255 * (low + middle + note + high) * (0.94 + 0.12 * chance(i, Math.floor(time * 20)))));
+    }
+  }
+  function fillWave(song, array) {
+    var time = global.audio.currentTime, now = madeUpBeat(song, time);
+    for (var i = 0; i < array.length; i++) {
+      var at = i / array.length * Math.PI * 2;
+      var wave = Math.sin(at * 3 + time * 30) * (0.10 * now.energy + 0.45 * now.kick) + Math.sin(at * 17 + time * 11) * 0.10 * now.energy + (chance(i, time) - 0.5) * 0.25 * (now.snare + now.hat);
+      array[i] = Math.max(0, Math.min(255, Math.round(128 + 127 * wave)));
+    }
+  }
+  (function installMadeUpBeat() {
+    var proto = global.AnalyserNode && global.AnalyserNode.prototype;
+    if (!proto || proto.__dailyMusicMadeUpBeat) return;
+    [['getByteFrequencyData', fillFrequency], ['getByteTimeDomainData', fillWave]].forEach(function (entry) {
+      var real = proto[entry[0]];
+      proto[entry[0]] = function (array) { var song = madeUpSong(); return song ? entry[1](song, array) : real.call(this, array); };
+    });
+    Object.defineProperty(proto, '__dailyMusicMadeUpBeat', { value: true });
+  })();
+
+  // Apple songs hide the controls that don't work for them. With the visuals off, it is a plain player.
   function setApplePlaybackMode(on) {
-    document.documentElement.classList.toggle('dm-apple-playback', !!on);
+    var plain = !!on && !visualsOn();
+    document.documentElement.classList.toggle('dm-apple-song', !!on);
+    document.documentElement.classList.toggle('dm-apple-playback', plain);
     var notice = document.getElementById('dm-apple-playback-notice');
     if (!notice) {
       notice = document.createElement('div');
@@ -169,8 +235,8 @@
       notice.setAttribute('role', 'status');
       (document.body || document.documentElement).appendChild(notice);
     }
-    notice.textContent = t('appleMusic.localVisualsOnly', 'Apple Music playback · Visuals and lyrics are for local files. Use system volume controls.');
-    notice.hidden = !on;
+    notice.textContent = t('appleMusic.plainPlayback', 'Apple Music playback. Use system volume controls.');
+    notice.hidden = !plain;
   }
 
   // ---------- Keeping the stand-in and Apple's player in step ----------
@@ -310,8 +376,6 @@
     song.lyric = '';
     song.lyricSource = '';
     delete song.appleLyricsFetch;
-    delete song.appleBeats;
-    delete song.appleBeatStrength;
   }
 
   // Apple songs are prepared here, not by the online-provider pipeline (which
@@ -601,7 +665,13 @@
 
   function settingsSection(container) {
     var box = el('div', 'am-settings');
-    box.appendChild(el('p', 'am-hint', t('appleMusic.localVisualsOnly', 'Apple Music playback · Visuals and lyrics are for local files. Use system volume controls.')));
+    var visuals = el('label', 'am-toggle');
+    var input = el('input'); input.type = 'checkbox'; input.checked = visualsOn(); input.id = 'am-visuals-toggle';
+    input.addEventListener('change', function () { setVisualsOn(input.checked); });
+    visuals.appendChild(input);
+    visuals.appendChild(el('span', '', t('appleMusic.visualsToggle', 'Show visuals with Apple Music')));
+    box.appendChild(visuals);
+    box.appendChild(el('p', 'am-hint', t('appleMusic.madeUpBeat', "The visuals move to a made-up beat, because Daily Music can't hear Apple Music. Lyrics and captions are for local files. Use system volume controls.")));
     var done = el('button', 'am-primary am-done', t('appleMusic.done', '完成'));
     done.type = 'button';
     done.addEventListener('click', closePanel);
@@ -609,7 +679,7 @@
     container.appendChild(box);
   }
 
-  // The panel connects Apple Music, sets its two options and lets you browse your own library.
+  // The panel connects Apple Music, switches its visuals and lets you browse your own library.
   // Searching the catalog happens in Daily Music's own search bar at the top.
   function render() {
     if (!modal || modal.hidden) return;
@@ -733,7 +803,7 @@
     getSync: function () { return Object.assign({}, sync); }
   });
 
-  if (global.MineRadioI18n && typeof global.MineRadioI18n.subscribe === 'function') global.MineRadioI18n.subscribe(function () { render(); if (document.documentElement.classList.contains('dm-apple-playback')) setApplePlaybackMode(true); });
+  if (global.MineRadioI18n && typeof global.MineRadioI18n.subscribe === 'function') global.MineRadioI18n.subscribe(function () { render(); if (document.documentElement.classList.contains('dm-apple-song')) setApplePlaybackMode(true); });
 
   function start() {
     refreshStatus();
