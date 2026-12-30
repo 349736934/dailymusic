@@ -7,7 +7,7 @@
 // silent stand-in track of the same length in its own audio element, kept in
 // step with Apple's player for standard playback controls and queue timing.
 // Daily Music can't hear Apple Music, so the visuals move to a made-up beat, which can be switched
-// off. Apple Music never gets Daily Music's lyrics or captions.
+// off. Lyrics are looked up on LRCLIB by name, once online lyrics are on. There are no captions.
 (function installDailyMusicAppleMusic(global) {
   var Native = global.DailyMusicNative;
   if (!Native || !Native.available) return;
@@ -316,11 +316,30 @@
     });
   }
 
+  // Lyrics follow this clock. Apple's player may report whole seconds only; then the moment the number
+  // changes gives the fraction, and in between nothing is corrected.
+  var clock = { fine: false, last: -1, base: null, at: 0 };
+  function appleTime(event, media) {
+    var time = Number(event.time) || 0, now = performance.now();
+    if (event.status !== 'playing') { clock.last = -1; clock.base = null; return time; }
+    var late = Number(event.at) > 0 ? Math.max(0, Math.min(1, (Date.now() - Number(event.at)) / 1000)) : 0;
+    if (time % 1 !== 0) clock.fine = true;
+    if (clock.fine) return time + late;
+    if (time === clock.last + 1) { clock.base = time + 0.12 + late; clock.at = now; }
+    else if (time !== clock.last) clock.base = null;
+    clock.last = time;
+    if (clock.base !== null) return clock.base + (now - clock.at) / 1000;
+    var shown = media && Number(media.currentTime) || 0;
+    return shown > time - 0.2 && shown < time + 1.2 ? shown : time + 0.5;
+  }
+
   Native.on('appleMusic.playback', function (event) {
     if (!event) return;
     sync.status = String(event.status || 'stopped');
-    sync.time = Number(event.time) || 0;
-    sync.nativeId = String(event.id || '');
+    var reported = String(event.id || '');
+    if (reported !== sync.nativeId) clock = { fine: false, last: -1, base: null, at: 0 };
+    sync.nativeId = reported;
+    sync.time = appleTime(event, global.audio);
     var song = currentAppleFull();
     var media = global.audio;
     if (!song || !media || sync.nativeId !== song.appleMusicId) return;
@@ -336,7 +355,7 @@
     if (sync.status === 'paused' && !media.paused) followPause(media);
     // Apple's player is the clock.
     // (Radio has no song position, so the stand-in just keeps running.)
-    if (sync.status === 'playing' && !song.appleStation && Math.abs(media.currentTime - sync.time) > 0.4) followSeek(media, sync.time);
+    if (sync.status === 'playing' && !song.appleStation && Math.abs(media.currentTime - sync.time) > 0.25) followSeek(media, sync.time);
   });
 
   // Safety net: keep the standard playback controls in step with Apple's player.
@@ -370,12 +389,11 @@
   async function prepareAppleSong(song) {
     var playable = account.authorization === 'authorized' && account.canPlayCatalog && song.appleMusicPlayable !== false;
     if (!playable) throw Object.assign(new Error('Apple Music subscription required'), { code: 'APPLE_MUSIC_PREVIEW_UNAVAILABLE' });
-    // Never retrieve preview audio or use Apple metadata for third-party lyric/tempo lookups.
+    // Never retrieve preview audio. Lyrics are found by lyrics/runtime.js, after the song starts.
     song.appleMode = 'full';
     song.localUrl = silentWavUrl(song.appleStation ? MAX_PROXY_SECONDS : song.duration);
     song.lyric = '';
     song.lyricSource = '';
-    delete song.appleLyricsFetch;
   }
 
   // Apple songs are prepared here, not by the online-provider pipeline (which
@@ -671,7 +689,7 @@
     visuals.appendChild(input);
     visuals.appendChild(el('span', '', t('appleMusic.visualsToggle', 'Show visuals with Apple Music')));
     box.appendChild(visuals);
-    box.appendChild(el('p', 'am-hint', t('appleMusic.madeUpBeat', "The visuals move to a made-up beat, because Daily Music can't hear Apple Music. Lyrics and captions are for local files. Use system volume controls.")));
+    box.appendChild(el('p', 'am-hint', t('appleMusic.madeUpBeat', "The visuals move to a made-up beat, because Daily Music can't hear Apple Music. Lyrics come from LRCLIB when online lyrics are on. Captions are for local files. Use system volume controls.")));
     var done = el('button', 'am-primary am-done', t('appleMusic.done', '完成'));
     done.type = 'button';
     done.addEventListener('click', closePanel);
@@ -799,6 +817,11 @@
     playItems: playItems,
     getAccount: function () { return Object.assign({}, account); },
     fixText: fixText,
+    // Names Apple uses for a song in Chinese-speaking countries, to find lyrics listed under those.
+    localizedNames: function (song) {
+      if (!isAppleSong(song) || song.appleStation) return Promise.resolve([]);
+      return Native.call('appleMusic.localizedNames', { id: String(song.appleMusicId), title: song.name, artist: song.artist, duration: song.duration }).then(function (found) { return found && Array.isArray(found.names) ? found.names : []; });
+    },
     subscribe: function (fn) { stateListeners.add(fn); return function () { stateListeners.delete(fn); }; },
     getSync: function () { return Object.assign({}, sync); }
   });

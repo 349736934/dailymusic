@@ -18,7 +18,7 @@
   function plainLines(text) {
     return String(text == null ? '' : text).split(/\r?\n/).filter(function (line) {
       var trimmed = line.trim();
-      return !!trimmed && !/^\[(?:ar|ti|al|by|offset):/i.test(trimmed);
+      return !!trimmed && !/^\[[^\]]*\]$/.test(trimmed); // [ti:…] tags and [Chorus] headings
     });
   }
 
@@ -32,88 +32,99 @@
     }).filter(function (segment) { return !!match.normalizeText(segment.text); }).sort(function (a, b) { return a.start - b.start; });
   }
 
-  function maxUnmatchedSpan(lineCount, matches) {
-    var indexes = new Set(matches.map(function (item) { return item.lineIndex; }));
-    var longest = 0;
-    var current = 0;
-    for (var index = 0; index < lineCount; index += 1) {
-      if (indexes.has(index)) current = 0;
-      else { current += 1; longest = Math.max(longest, current); }
-    }
-    return longest;
+  // Speech recognition cuts its text wherever it likes, so lyrics are matched word by word (or character
+  // by character in Chinese and Japanese), not line by line. Times inside a segment are shared out evenly.
+  function tokens(text) {
+    return match.normalizeText(text).match(/[\u3040-\u30ff\u3400-\u9fff]|[^\s\u3040-\u30ff\u3400-\u9fff]+/g) || [];
   }
+  var MAX_CELLS = 9000000;
 
   function alignPlainLyrics(text, rawSegments) {
     var original = String(text == null ? '' : text);
     if (TIMED_TAG.test(original)) return { accepted: false, reason: 'already-timed', lyric: original, lines: [], confidence: 0 };
+    function rejected(reason, confidence, matchCount) {
+      return { accepted: false, reason: reason, lyric: original, lines: [], confidence: confidence || 0, matchCount: matchCount || 0 };
+    }
     var lines = plainLines(original);
     var segments = normalizeSegments(rawSegments);
-    if (!lines.length || !segments.length) return { accepted: false, reason: 'insufficient-evidence', lyric: original, lines: [], confidence: 0 };
+    if (!lines.length || !segments.length) return rejected('insufficient-evidence');
 
-    var rows = lines.length + 1;
-    var columns = segments.length + 1;
-    var dp = Array.from({ length: rows }, function () { return Array(columns).fill(-Infinity); });
-    var trace = Array.from({ length: rows }, function () { return Array(columns).fill(null); });
-    dp[0][0] = 0;
-    for (var i = 0; i <= lines.length; i += 1) {
-      for (var j = 0; j <= segments.length; j += 1) {
-        var current = dp[i][j];
-        if (!Number.isFinite(current)) continue;
-        if (i < lines.length && current - 0.55 > dp[i + 1][j]) {
-          dp[i + 1][j] = current - 0.55;
-          trace[i + 1][j] = { i: i, j: j, kind: 'skip-line' };
+    var written = [], heard = [];
+    lines.forEach(function (line, lineIndex) { tokens(line).forEach(function (word, place) { written.push({ word: word, line: lineIndex, place: place }); }); });
+    segments.forEach(function (segment, segmentIndex) {
+      var list = tokens(segment.text), next = segments[segmentIndex + 1];
+      var end = segment.end > segment.start ? segment.end : next ? next.start : segment.start + list.length * 0.35;
+      list.forEach(function (word, place) { heard.push({ word: word, t: segment.start + (end - segment.start) * place / list.length, step: (end - segment.start) / list.length }); });
+    });
+    var rows = written.length, columns = heard.length;
+    if (!rows || !columns || rows * columns > MAX_CELLS) return rejected('insufficient-evidence');
+
+    // Longest common run of words, in order. Words after a match score a little more than strays.
+    var width = columns + 1, best = new Float32Array((rows + 1) * width);
+    for (var i = rows - 1; i >= 0; i -= 1) {
+      for (var j = columns - 1; j >= 0; j -= 1) {
+        var skip = Math.max(best[(i + 1) * width + j], best[i * width + j + 1]);
+        if (written[i].word === heard[j].word) {
+          var together = i + 1 < rows && j + 1 < columns && written[i + 1].word === heard[j + 1].word ? 0.2 : 0;
+          skip = Math.max(skip, best[(i + 1) * width + j + 1] + 1 + together);
         }
-        if (j < segments.length && current - 0.12 > dp[i][j + 1]) {
-          dp[i][j + 1] = current - 0.12;
-          trace[i][j + 1] = { i: i, j: j, kind: 'skip-segment' };
-        }
-        if (i < lines.length && j < segments.length) {
-          var similarity = match.similarity(lines[i], segments[j].text);
-          var value = current + similarity * 1.2 - 0.2;
-          if (value > dp[i + 1][j + 1]) {
-            dp[i + 1][j + 1] = value;
-            trace[i + 1][j + 1] = { i: i, j: j, kind: 'match', similarity: similarity };
-          }
-        }
+        best[i * width + j] = skip;
       }
     }
+    var perLine = lines.map(function () { return { count: 0, matched: 0, first: null, end: 0 }; });
+    written.forEach(function (item) { perLine[item.line].count += 1; });
+    var matched = 0;
+    for (var a = 0, b = 0; a < rows && b < columns;) {
+      var here = best[a * width + b];
+      var joined = a + 1 < rows && b + 1 < columns && written[a + 1].word === heard[b + 1].word ? 0.2 : 0;
+      if (written[a].word === heard[b].word && Math.abs(here - (best[(a + 1) * width + b + 1] + 1 + joined)) < 0.01) {
+        var record = perLine[written[a].line];
+        record.matched += 1; matched += 1;
+        if (!record.first) record.first = { place: written[a].place, t: heard[b].t, step: heard[b].step };
+        record.end = heard[b].t + heard[b].step;
+        a += 1; b += 1;
+      } else if (best[(a + 1) * width + b] >= best[a * width + b + 1]) a += 1;
+      else b += 1;
+    }
 
-    var matches = [];
-    var row = lines.length;
-    var column = segments.length;
-    while (row > 0 || column > 0) {
-      var step = trace[row][column];
-      if (!step) break;
-      if (step.kind === 'match' && step.similarity >= 0.5) {
-        matches.push({ lineIndex: step.i, segmentIndex: step.j, similarity: step.similarity });
-      }
-      row = step.i;
-      column = step.j;
-    }
-    matches.reverse();
-    var requiredMatches = Math.min(lines.length, Math.max(1, Math.ceil(lines.length * 0.6)));
-    var average = matches.length ? matches.reduce(function (sum, item) { return sum + item.similarity; }, 0) / matches.length : 0;
-    var coverage = matches.length / lines.length;
-    var confidence = average * (0.55 + coverage * 0.45);
-    var unmatchedSpan = maxUnmatchedSpan(lines.length, matches);
-    var allowedSpan = Math.max(1, Math.floor(lines.length * 0.35));
-    var monotonic = matches.every(function (item, index) {
-      return index === 0 || segments[item.segmentIndex].start >= segments[matches[index - 1].segmentIndex].start;
+    // Lines that were clearly heard hold the timing; the words between them are placed in proportion.
+    var anchors = [];
+    perLine.forEach(function (record, lineIndex) {
+      if (!record.first || record.matched < Math.max(1, record.count * 0.4)) return;
+      var start = Math.max(0, record.first.t - record.first.place * Math.min(0.6, record.first.step));
+      var previous = anchors[anchors.length - 1];
+      if (previous && start <= previous.start) return;
+      anchors.push({ line: lineIndex, start: start, end: Math.max(start + 0.3, record.end) });
     });
-    var accepted = matches.length >= requiredMatches && confidence >= ACCEPT_THRESHOLD && unmatchedSpan <= allowedSpan && monotonic;
-    if (!accepted) {
-      return { accepted: false, reason: 'low-confidence', lyric: original, lines: [], confidence: confidence, matchCount: matches.length };
+    var coverage = matched / rows, held = anchors.length / lines.length;
+    var confidence = Math.min(1, 0.55 * Math.min(1, coverage / 0.8) + 0.45 * Math.min(1, held / 0.8));
+    if (coverage < 0.4 || held < 0.4 || confidence < ACCEPT_THRESHOLD) return rejected('low-confidence', confidence, anchors.length);
+
+    var weights = lines.map(function (line) { return tokens(line).length + 1; });
+    var starts = new Array(lines.length), ends = new Array(lines.length);
+    anchors.forEach(function (anchor) { starts[anchor.line] = anchor.start; ends[anchor.line] = anchor.end; });
+    var spoken = anchors.reduce(function (sum, anchor) { return sum + (anchor.end - anchor.start) / weights[anchor.line]; }, 0) / anchors.length;
+    var first = anchors[0], back = first.start;
+    for (var f = first.line - 1; f >= 0; f -= 1) { back = Math.max(0, back - spoken * weights[f]); starts[f] = back; ends[f] = back + spoken * weights[f]; }
+    for (var k = 0; k < anchors.length; k += 1) {
+      var from = anchors[k], to = anchors[k + 1], cursor = from.end, until = to ? to.start : Infinity, needed = 0, n;
+      var lastLine = to ? to.line : lines.length;
+      for (n = from.line + 1; n < lastLine; n += 1) needed += spoken * weights[n];
+      if (!needed) continue;
+      if (cursor >= until) cursor = from.start + (until - from.start) * weights[from.line] / (weights[from.line] + needed / spoken);
+      var scale = Math.min(1, (until - cursor) / needed);
+      for (n = from.line + 1; n < lastLine; n += 1) { starts[n] = cursor; cursor += spoken * weights[n] * scale; ends[n] = cursor; }
     }
-    var output = matches.map(function (item) {
-      return { start: segments[item.segmentIndex].start, end: segments[item.segmentIndex].end, text: lines[item.lineIndex] };
-    });
+    // Lines before the first heard one can't all start at zero.
+    for (var z = first.line - 1; z >= 0; z -= 1) if (starts[z] === 0) { for (var y = 0; y <= z; y += 1) starts[y] = starts[z + 1] * y / (z + 1); break; }
+    var output = lines.map(function (line, index) { return { start: starts[index], end: ends[index], text: line }; });
     return {
       accepted: true,
       reason: '',
       lyric: output.map(function (line) { return formatTimestamp(line.start) + line.text; }).join('\n'),
       lines: output,
       confidence: confidence,
-      matchCount: matches.length
+      matchCount: anchors.length
     };
   }
 

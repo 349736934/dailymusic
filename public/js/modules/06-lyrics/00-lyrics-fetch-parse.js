@@ -283,9 +283,9 @@ function parseLyricResponseToOriginalState(song, response) {
   var lrcLines = parseLyricText(response.lyric || '');
   var translationPayload = buildLyricTranslationPayload(response);
   var translationLines = translationPayload.lines;
-  var hasNativeKaraoke = nativeLines.some(function (line) { return line.words && line.words.length; });
-  var timingSource = hasNativeKaraoke ? 'yrc-word' : (nativeLines.length ? 'yrc-line' : (lrcLines.length ? 'lrc-line' : 'fallback'));
   var primaryLines = nativeLines.length ? nativeLines : lrcLines;
+  var hasNativeKaraoke = primaryLines.some(function (line) { return line.words && line.words.length; });
+  var timingSource = nativeLines.length ? (hasNativeKaraoke ? 'yrc-word' : 'yrc-line') : (lrcLines.length ? (hasNativeKaraoke ? 'lrc-word' : 'lrc-line') : 'fallback');
   var lines = withLyricFallbackForSong(song, attachLyricTranslations(primaryLines, translationLines));
   if (lines.length && lines[0].fallback) timingSource = 'fallback';
   return {
@@ -415,40 +415,113 @@ function finalizeLyricLineDurations(lines) {
   for (var i = 0; i < lines.length; i++) {
     var next = lines[i + 1];
     var inferred = next && next.t > lines[i].t ? next.t - lines[i].t : 4.8;
+    // An empty timed line marks where the singing stops.
+    if (lines[i].stop > lines[i].t) inferred = Math.min(inferred, lines[i].stop - lines[i].t);
+    delete lines[i].stop;
     if (!isFinite(lines[i].duration) || lines[i].duration <= 0) lines[i].duration = inferred;
     lines[i].duration = Math.max(0.45, Math.min(12, lines[i].duration));
     lines[i].charCount = Math.max(1, lines[i].charCount || String(lines[i].text || '').length);
   }
   return lines;
 }
+function decodeLyricEntities(text) {
+  return text.replace(/&(amp|lt|gt|quot|apos|nbsp|#0?39|#x27);/gi, function (_, name) {
+    return { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ' }[name.toLowerCase()] || "'";
+  });
+}
+// Words with their own times, as in "[00:12.00]<00:12.00>Hello <00:12.80>there" or "[00:12.00]Hello [00:12.80]there".
+function timedWordsLine(lineTime, pieces) {
+  var text = '', words = [];
+  pieces.forEach(function (piece, index) {
+    var part = piece.text.replace(/\s+/g, ' ');
+    if (!text) part = part.replace(/^\s+/, '');
+    if (!part) return;
+    var next = pieces[index + 1];
+    var c0 = text.length;
+    text += part;
+    words.push({ text: part, t: piece.t, d: Math.max(0.06, next && next.t > piece.t ? next.t - piece.t : 0.6), c0: c0, c1: text.length });
+  });
+  var trimmed = text.replace(/\s+$/, '');
+  if (!trimmed) return null;
+  words.forEach(function (word) { word.c1 = Math.min(word.c1, trimmed.length); });
+  words = words.filter(function (word) { return word.c1 > word.c0; });
+  var last = pieces[pieces.length - 1];
+  return { t: lineTime, text: trimmed, words: words, source: 'lrc-word', stop: last && !last.text.trim() ? last.t : 0 };
+}
+function lyricScript(text) {
+  if (/[\u3040-\u30ff]/.test(text)) return 'ja';
+  if (/[\uac00-\ud7af]/.test(text)) return 'ko';
+  if (/[\u3400-\u9fff]/.test(text)) return 'zh';
+  return /[A-Za-z\u00c0-\u024f\u0400-\u04ff\u0e00-\u0e7f]/.test(text) ? 'other' : '';
+}
+// Two lines with the same time are a line and its translation, or two voices. Neither is dropped.
+function joinSimultaneousLyricLines(lines) {
+  var groups = [];
+  lines.forEach(function (line) {
+    var group = groups[groups.length - 1];
+    if (group && Math.abs(group[0].t - line.t) < 0.02) {
+      if (!group.some(function (other) { return other.text === line.text; })) group.push(line);
+    } else groups.push([line]);
+  });
+  var pairs = groups.filter(function (group) { return group.length === 2 && lyricScript(group[0].text) !== lyricScript(group[1].text); }).length;
+  var bilingual = pairs >= 2 && pairs >= groups.length * 0.3;
+  return groups.map(function (group) {
+    var line = group[0];
+    if (group.length > 1) {
+      var rest = group.slice(1).map(function (other) { return other.text; }).join(' ');
+      if (bilingual) line.translation = rest;
+      else { line.text += ' ' + rest; delete line.words; line.source = 'lrc'; }
+    }
+    return line;
+  });
+}
 function parseLyricText(text) {
-  var lines = [], reg = /\[(\d{1,2}):(\d{1,2})(?:\.(\d{1,3}))?\]/g;
-  text.split(/\r?\n/).forEach(function (line) {
-    var tags = [], times = [], m;
+  text = String(text == null ? '' : text);
+  var lines = [], stops = [], reg = /\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]/g;
+  var offsetTag = /\[offset:\s*([+-]?\d{1,6})\s*\]/i.exec(text);
+  // A positive [offset:] in milliseconds shows the words sooner.
+  var shift = offsetTag ? (Number(offsetTag[1]) || 0) / 1000 : 0;
+  function at(min, sec, frac) { return Math.max(0, lyricTagTimeToSeconds(min, sec, frac) - shift); }
+  text.split(/\r\n|\n|\r/).forEach(function (line) {
+    var tags = [], m;
+    line = decodeLyricEntities(line);
     reg.lastIndex = 0;
-    while ((m = reg.exec(line))) {
-      var t = lyricTagTimeToSeconds(m[1], m[2], m[3]);
-      times.push(t);
-      tags.push({ t: t, index: m.index, end: reg.lastIndex });
-    }
-    if (!times.length) return;
-    var hasInterleavedText = false;
-    for (var i = 0; i < tags.length - 1; i++) {
-      if (line.slice(tags[i].end, tags[i + 1].index).trim()) {
-        hasInterleavedText = true;
-        break;
+    while ((m = reg.exec(line))) tags.push({ t: at(m[1], m[2], m[3]), index: m.index, end: reg.lastIndex });
+    if (!tags.length) return;
+    var times = tags.map(function (tag) { return tag.t; });
+    var pieces = tags.map(function (tag, index) {
+      return { t: tag.t, text: line.slice(tag.end, index + 1 < tags.length ? tags[index + 1].index : line.length) };
+    });
+    if (pieces.slice(0, -1).some(function (piece) { return piece.text.trim(); })) {
+      var gaps = times.slice(1).map(function (t, index) { return t - times[index]; }).sort(function (a, b) { return a - b; });
+      if (gaps[0] >= 0 && gaps[gaps.length >> 1] < 1.5) {
+        var spoken = timedWordsLine(times[0], pieces);
+        if (spoken) lines.push(spoken);
+        return;
       }
-    }
-    if (hasInterleavedText) {
-      for (var si = 0; si < tags.length; si++) {
-        var segment = line.slice(tags[si].end, si + 1 < tags.length ? tags[si + 1].index : line.length).trim();
-        if (segment) lines.push({ t: tags[si].t, text: segment, source: 'lrc' });
-      }
+      pieces.forEach(function (piece) { if (piece.text.trim()) lines.push({ t: piece.t, text: piece.text.trim(), source: 'lrc' }); else stops.push(piece.t); });
       return;
     }
-    var txt = line.replace(reg, '').trim();
-    if (!txt) return;
+    var body = pieces[pieces.length - 1].text, inner = [], wordTag = /<(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?>/g;
+    while ((m = wordTag.exec(body))) inner.push({ t: at(m[1], m[2], m[3]), index: m.index, end: wordTag.lastIndex });
+    if (inner.length && times.length === 1) {
+      var parts = inner.map(function (tag, index) { return { t: tag.t, text: body.slice(tag.end, index + 1 < inner.length ? inner[index + 1].index : body.length) }; });
+      if (body.slice(0, inner[0].index).trim()) parts.unshift({ t: times[0], text: body.slice(0, inner[0].index) });
+      var sung = timedWordsLine(times[0], parts);
+      if (sung) lines.push(sung);
+      return;
+    }
+    var txt = body.replace(wordTag, '').trim();
+    if (!txt) { stops.push.apply(stops, times); return; }
     times.forEach(function (t) { lines.push({ t: t, text: txt, source: 'lrc' }); });
+  });
+  lines.sort(function (a, b) { return a.t - b.t; });
+  lines = joinSimultaneousLyricLines(lines);
+  stops.sort(function (a, b) { return a - b; });
+  lines.forEach(function (line, index) {
+    var next = lines[index + 1];
+    var stop = stops.find(function (t) { return t > line.t + 0.3 && (!next || t < next.t); });
+    if (stop && !(line.stop > 0)) line.stop = stop;
   });
   return finalizeLyricLineDurations(lines);
 }

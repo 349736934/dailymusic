@@ -1,8 +1,8 @@
-# Daily Music for Chrome: complete source, version 1.6.3
+# Daily Music for Chrome: complete source, version 1.6.4
 
 This is the editable development project for the Daily Music Chrome extension (formerly MineRadio Local), Chrome Web Store item `ebedknclnfgfbfdbcefeaoebaaokffah`. Daily Music is a modified version of [MineRadio](https://github.com/XxHuberrr/Mineradio) by XxHuberrr and is distributed under the GNU General Public License, version 3 only. See `LICENSE`.
 
-Building this project gives the 1.6.3 package. `npm run verify:release` proves it file by file.
+Building this project gives the 1.6.4 package. `npm run verify:release` proves it file by file.
 
 | Start here | |
 |---|---|
@@ -17,7 +17,7 @@ Building this project gives the 1.6.3 package. `npm run verify:release` proves i
 - `chrome-extension-src/`: the Chrome-specific code: manifest, service worker, local library, captions, lyrics, Google backup, Apple Music, translations, icons and the on-device caption model.
 - `scripts/`: build, packaging, release check, model download, translation audit and browser QA.
 - `website/`: the page that holds Apple's MusicKit player. The extension shows it in a frame. It has no token in this archive.
-- `netease-gateway/`, `spotify-gateway/`: optional server code for sign-in features that are switched off and hidden in 1.6.3. The extension does not use or contain them.
+- `netease-gateway/`, `spotify-gateway/`: optional server code for sign-in features that are switched off and hidden in 1.6.4. The extension does not use or contain them.
 - `store/`: text and images for the Chrome Web Store listing.
 - `tests/`: automated tests. See [docs/TEST_STATUS.md](docs/TEST_STATUS.md).
 - `release-checksums/`: SHA-256 of every file in the published package.

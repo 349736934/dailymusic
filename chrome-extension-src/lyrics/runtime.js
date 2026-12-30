@@ -1,14 +1,16 @@
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
-    module.exports = factory(require('./lyrics-resolver.js'), require('./lyrics-aligner.js'), require('./lyrics-match.js'), require('./lrclib-client.js'));
+    module.exports = factory(require('./lyrics-resolver.js'), require('./lyrics-aligner.js'), require('./lyrics-match.js'), require('./lrclib-client.js'), require('./text-decode.js'));
   } else if (root) {
-    var api = factory(root.MineRadioLyricsResolverModule, root.MineRadioLyricsAligner, root.MineRadioLyricsMatch, root.MineRadioLrclib);
+    var api = factory(root.MineRadioLyricsResolverModule, root.MineRadioLyricsAligner, root.MineRadioLyricsMatch, root.MineRadioLrclib, root.MineRadioTextDecode);
     root.MineRadioLyricsRuntimeModule = api;
     if (root.desktopWindow && root.MineRadioMusicProviders) {
-      root.MineRadioLyricsRuntime = api.create({ local: root.desktopWindow, registry: root.MineRadioMusicProviders });
+      root.MineRadioLyricsRuntime = api.create({ local: root.desktopWindow, registry: root.MineRadioMusicProviders,
+        // Apple's Chinese names for a song it lists in English, asked for only when the names it gave find nothing.
+        appleNames: function (track) { var apple = root.DailyMusicAppleMusic; return apple && apple.localizedNames ? apple.localizedNames(track) : []; } });
     }
   }
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (defaultResolverModule, defaultAligner, defaultMatch, defaultLrclib) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (defaultResolverModule, defaultAligner, defaultMatch, defaultLrclib, defaultDecode) {
   'use strict';
 
   var TIMED_TAG = /\[\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?\]/;
@@ -68,6 +70,19 @@
       };
     }
 
+    // Real words without times: shown straight away, spread across the song, until something times them better.
+    function showEarly(track, context, plain, source) {
+      var early = lrclibModule && lrclibModule.spreadPlain ? lrclibModule.spreadPlain(plain, track && track.duration) : '';
+      if (!early || !context || context.wordsShown || typeof context.onCaptionProgress !== 'function') return;
+      context.wordsShown = true;
+      context.onCaptionProgress({ lyric: early, lyricSource: 'estimated:' + source, status: 'generating', localFileId: track.localFileId, generation: context.generation });
+    }
+    // Some files carry an advert or a link where the lyrics should be.
+    function onlyAnAdvert(text) {
+      var lines = text.split(/\r?\n/).filter(function (line) { return line.trim(); });
+      return !TIMED_TAG.test(text) && lines.length <= 3 && /https?:|www\.|\.(?:com|net|org|cn)\b/i.test(text);
+    }
+
     var localSourceProvider = {
       id: 'local-source',
       priority: 10,
@@ -77,7 +92,7 @@
         return ((isLocal || userSource) && !!String(track && track.lyric || ''))
           || !!(isLocal && track && track.localFileId && typeof local.readLocalMusicLyric === 'function');
       },
-      resolve: async function (track) {
+      resolve: async function (track, context) {
         // Words spread by guesswork the last time it played: try for a better match again.
         var guessed = /^estimated:/.test(String(track && track.lyricSource || ''));
         var lyric = guessed ? '' : String(track && track.lyric || '');
@@ -90,7 +105,10 @@
           }
         }
         if (source !== 'sidecar' && source !== 'embedded') source = 'embedded';
-        return resultFromLyric(lyric, source, 'local');
+        if (onlyAnAdvert(lyric)) return null;
+        var result = resultFromLyric(lyric, source, 'local');
+        if (result && result.kind === 'plain') showEarly(track, context, result.lyric, source);
+        return result;
       }
     };
 
@@ -155,6 +173,9 @@
     var lrclibModule = options.lrclib || defaultLrclib;
     var lrclibClient = options.lrclibClient || (lrclibModule && typeof lrclibModule.create === 'function' ? lrclibModule.create() : null);
     var lrclibEnabled = options.lrclibEnabled || (lrclibModule && lrclibModule.isEnabled) || function () { return false; };
+    var decoder = options.textDecode || defaultDecode;
+    function readable(text) { return decoder ? decoder.repair(text) : String(text || ''); }
+    function isApple(track) { return !!(track && (track.type === 'apple-music' || track.appleMusicId)); }
     var LOCAL_ARTIST_PLACEHOLDER = /^(?:本地文件|本地音乐|local file|local music)$/i;
     var lrclibProvider = {
       id: 'lrclib-online',
@@ -169,20 +190,17 @@
         var artist = String(track && track.artist || '').trim();
         if (LOCAL_ARTIST_PLACEHOLDER.test(artist)) artist = '';
         var answer = await lrclibClient.lookup({
-          title: track.title || track.name,
-          artist: artist,
-          album: track.album || '',
+          title: readable(track.title || track.name),
+          artist: readable(artist),
+          album: readable(track.album || ''),
           duration: Number(track.duration) || 0
-        });
+        }, isApple(track) ? { alternateNames: function () { return options.appleNames ? options.appleNames(track) : []; } } : undefined);
         if (!answer) return null;
+        // Listed as an instrumental: listening for a voice would only make words up.
+        if (answer.instrumental && !answer.synced && !answer.plain && context) context.allowCaptions = false;
         if (answer.synced) return resultFromLyric({ lyric: answer.synced, confidence: 0.9 }, 'lrclib', 'lrclib');
         if (answer.plain) {
-          // Show the words straight away, spread across the song. Captions line them up later.
-          var early = lrclibModule && lrclibModule.spreadPlain ? lrclibModule.spreadPlain(answer.plain, track.duration) : '';
-          if (early && context && typeof context.onCaptionProgress === 'function') {
-            context.wordsShown = true;
-            context.onCaptionProgress({ lyric: early, lyricSource: 'estimated:lrclib', status: 'generating', localFileId: track.localFileId, generation: context.generation });
-          }
+          showEarly(track, context, answer.plain, 'lrclib');
           return resultFromLyric({ lyric: answer.plain, confidence: 0.7 }, 'lrclib', 'lrclib');
         }
         return null;
@@ -221,22 +239,29 @@
     };
 
     var resolver = resolverModule.create({ providers: [localSourceProvider, cacheProvider, onlineProvider, lrclibProvider, captionProvider], aligner: aligner });
+    // Daily Music can't hear Apple Music, so its songs are only looked up by name, and only with online lyrics on.
+    var appleResolver = resolverModule.create({ providers: [lrclibProvider], aligner: aligner });
+
+    // Words with no timing (and no captions to line them up with) are spread across the song so they
+    // still scroll. Not cached, so a better match can replace them.
+    function spreadUntimed(result, track) {
+      if (!result || result.kind !== 'plain' || ['lrclib', 'local'].indexOf(result.providerId) < 0 || !lrclibModule || typeof lrclibModule.spreadPlain !== 'function') return result;
+      var spread = lrclibModule.spreadPlain(result.lyric, track && track.duration);
+      return spread ? Object.assign({}, result, { kind: 'timed', source: 'estimated:' + result.source, lyric: spread, confidence: 0.5, cachePolicy: 'none' }) : result;
+    }
 
     async function resolve(track, context) {
-      // Do not send streamed-service metadata to lyrics or caption providers.
-      if (track && (track.type === 'apple-music' || track.appleMusicId)) return { kind: 'fallback' };
+      if (isApple(track)) {
+        if (track.appleStation) return { kind: 'fallback' }; // Radio has no song position to follow.
+        return spreadUntimed(await appleResolver.resolve(track, Object.assign({}, context)), track);
+      }
       var onlineId = providerId(track) === 'local' ? 'netease' : providerId(track);
       var requestScope = ownerScope(onlineId);
       var result = await resolver.resolve(track, context || {});
       if (result && result.providerId === onlineId && ownerScope(onlineId) !== requestScope) {
         return resolver.resolve(track, Object.assign({}, context || {}, { allowOnline: false }));
       }
-      // LRCLIB words with no timing (and no captions to line them up with): spread them
-      // across the song so they still scroll. Not cached, so a better match can replace them.
-      if (result && result.kind === 'plain' && result.providerId === 'lrclib' && lrclibModule && typeof lrclibModule.spreadPlain === 'function') {
-        var spread = lrclibModule.spreadPlain(result.lyric, track && track.duration);
-        if (spread) result = Object.assign({}, result, { kind: 'timed', source: 'estimated:lrclib', lyric: spread, confidence: 0.5, cachePolicy: 'none' });
-      }
+      result = spreadUntimed(result, track);
       if (
         providerId(track) === 'local'
         &&

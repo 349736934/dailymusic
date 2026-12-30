@@ -92,7 +92,7 @@ test('bundled caption dependencies include redistribution notices', () => {
 test('the generated extension contains only checksum-verified local caption assets', () => {
   const manifest = readJson('chrome-extension-src/captions/model-manifest.json');
   const generatedManifest = JSON.parse(fs.readFileSync(path.join(extensionRoot, 'manifest.json'), 'utf8'));
-  assert.equal(generatedManifest.version, '1.6.3');
+  assert.equal(generatedManifest.version, '1.6.4');
   assert.equal(generatedManifest.content_security_policy.extension_pages, "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; frame-src 'self' https://349736934.github.io");
   assert.deepEqual(generatedManifest.permissions, ['identity']);
   assert.equal(generatedManifest.host_permissions, undefined);

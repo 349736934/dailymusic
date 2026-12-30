@@ -178,7 +178,7 @@
     var replica = replicaId(meta.replicaId || state.replicaId);
     var document = {
       schemaVersion: 1,
-      appVersion: '1.6.3',
+      appVersion: '1.6.4',
       replicaId: replica,
       exportedAt: number(meta.exportedAt || state.exportedAt || Date.now()),
       settings: settings(state.settings, replica),

@@ -1,7 +1,7 @@
 {
   "name": "daily-music-extension",
   "productName": "Daily Music",
-  "version": "1.6.3",
+  "version": "1.6.4",
   "description": "Daily Music for Chrome: a modified browser edition of MineRadio (GPL-3.0-only).",
   "license": "GPL-3.0-only",
   "private": true,

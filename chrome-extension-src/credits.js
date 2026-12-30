@@ -9,7 +9,7 @@
   if (!document) return;
 
   var REPO = 'https://github.com/XxHuberrr/Mineradio';
-  var SOURCE = 'https://github.com/349736934/dailymusic/tree/chrome-v1.6.3';
+  var SOURCE = 'https://github.com/349736934/dailymusic/tree/chrome-v1.6.4';
   var LRCLIB = 'https://lrclib.net';
 
   function zh() { return /^zh/i.test(document.documentElement.lang || global.navigator.language || ''); }

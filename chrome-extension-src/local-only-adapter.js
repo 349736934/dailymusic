@@ -452,6 +452,31 @@
     }
   };
 
+  // Every way of adding music (picker, folder, drag and drop) comes through here, with any lyrics files.
+  var handleMusicFiles = handleFiles;
+  handleFiles = async function (files, opts) {
+    var list = Array.from(files || []);
+    var lyricFiles = list.filter(function (file) { return file && /\.lrc$/i.test(file.name || ''); });
+    if (!lyricFiles.length) return handleMusicFiles(files, opts);
+    browserLocal.registerLyricFiles(lyricFiles);
+    var rest = list.filter(function (file) { return lyricFiles.indexOf(file) < 0; });
+    if (rest.length) return handleMusicFiles(rest, opts);
+    finishUploadFilePicker(true);
+    var attached = await browserLocal.attachWaitingLyrics();
+    if (!attached.length) {
+      showToast(mineRadioT('import.lyricsNoSong', '没有找到与歌词文件同名的歌曲'));
+      return;
+    }
+    attached.forEach(function (item) {
+      playQueue.forEach(function (song) {
+        if (song && String(song.localFileId || '').replace(/^local:/, '') === item.localFileId) { song.lyric = item.lyric; song.lyricSource = item.lyricSource; }
+      });
+    });
+    var current = playQueue[currentIdx];
+    if (current && attached.some(function (item) { return String(current.localFileId || '').replace(/^local:/, '') === item.localFileId; })) applyLocalTrackLyricOnDemand(current, trackSwitchToken);
+    showToast(mineRadioT('import.lyricsAdded', '已添加歌词'));
+  };
+
   async function refreshLocalLibrarySnapshot(requestPermission) {
     var result = requestPermission
       ? await browserLocal.listTracks(true)

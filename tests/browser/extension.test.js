@@ -375,7 +375,8 @@ test('Google sign-out stops an upload under way, in every tab, and lasts through
 });
 
 test('Apple Music: nothing loads before consent; sign in, search, play, control and sign out', options, async () => {
-  const app = await open();
+  const sung = Array.from({ length: 100 }, (_, i) => `[${String(Math.floor(i / 30)).padStart(2, '0')}:${String(i * 2 % 60).padStart(2, '0')}.00]第${i}句`).join('\n');
+  const app = await open({ lyrics: { 晴天: { artist: '周杰伦', duration: 200, synced: sung } } });
   try {
     const page = await app.newPage();
     assert.equal(await page.locator('iframe').count(), 0);
@@ -413,7 +414,6 @@ test('Apple Music: nothing loads before consent; sign in, search, play, control 
     }, count);
     assert.equal(await shown('#canvas-container'), true, 'the visuals are shown');
     assert.equal(await shown('#fx-fab'), true, 'the Visuals button is shown');
-    assert.equal(await shown('#stage-lyrics'), false);
     const moving = await bass(100);
     assert.ok(moving.high > 90 && moving.high - moving.low > 45, `the made-up beat moves: ${JSON.stringify(moving)}`);
     assert.ok(await page.evaluate(() => { analyser.getByteTimeDomainData(timeDomainData); return timeDomainData.some((value) => value !== 128); }));
@@ -425,8 +425,20 @@ test('Apple Music: nothing loads before consent; sign in, search, play, control 
     assert.equal((await bass(5)).high, 0, 'switched off: Apple Music is silent to the visuals');
     assert.equal(await flip(), true);
     assert.equal(await shown('#canvas-container'), true);
-    assert.equal(await page.evaluate(() => lyricsLines.length), 0);
-    assert.equal(app.net.lyricsAsked.length, 0, 'Apple Music names are not sent to LRCLIB');
+    // Lyrics are asked for only after a yes, then follow Apple's clock.
+    assert.equal(app.net.lyricsAsked.length, 0, 'no name is sent before online lyrics are on');
+    await page.locator('[data-lyrics-offer="yes"]').click({ timeout: 15000 });
+    await page.waitForFunction(() => lyricsLines.some((line) => /第3句/.test(line.text)), null, { timeout: 15000 });
+    assert.ok(app.net.lyricsAsked.every((url) => ['album_name', 'artist_name', 'duration', 'q', 'track_name'].some((key) => url.searchParams.has(key)) && !url.searchParams.has('id')));
+    const gap = async () => {
+      // Both clocks with the moment they were read, because a busy page answers late.
+      const [[mine, at], [apples, when]] = await Promise.all([page.evaluate(() => [audio.currentTime, Date.now()]), frame.evaluate(() => [MusicKit.getInstance().currentPlaybackTime, Date.now()])]);
+      return Math.abs((mine - at / 1000) - (apples - when / 1000));
+    };
+    for (let i = 0; i < 5; i += 1) { await page.waitForTimeout(700); const off = await gap(); if (process.env.SCREENSHOTS) console.error("GAP", off.toFixed(3)); assert.ok(off < 0.8, `the lyrics clock is ${off} s off Apple's`); }
+    await page.waitForFunction(() => { const line = lyricsLines.filter((item) => item.t <= audio.currentTime).pop(); return stageLyrics.currentPayload && line && String(stageLyrics.currentPayload.text).includes(line.text); }, null, { timeout: 15000 });
+    if (process.env.SCREENSHOTS) await page.screenshot({ path: path.join(process.env.SCREENSHOTS, 'apple-music-lyrics.png') });
+    assert.equal(await page.evaluate(() => MineradioLocal && playQueue[currentIdx].lyricSource), 'lrclib');
     await page.evaluate(() => { togglePlay(); });
     await frame.waitForFunction(() => window.__mk.some((entry) => entry[0] === 'pause'), null, { timeout: 5000, polling: 100 }); // hidden frame: no animation frames
     assert.equal(await page.evaluate(() => audio.paused), true);
@@ -445,6 +457,34 @@ test('Apple Music: nothing loads before consent; sign in, search, play, control 
     assert.equal(await page.locator('#dm-apple-music-frame').count(), 0, 'signed out: the frame does not come back');
     assert.deepEqual(app.net.blocked.filter((url) => !/mzstatic\.com/.test(url)), []);
     assert.deepEqual(app.errors.filter((line) => !/ERR_FAILED/.test(line)), []);
+  } finally { await app.close(); }
+});
+
+test('lyrics files: with their song, for a song already in the library, and in any encoding', options, async () => {
+  const app = await open({ calm: true });
+  try {
+    const page = await app.newPage();
+    const file = (name, base64) => ({ name, mimeType: 'text/plain', buffer: Buffer.from(base64, 'base64') });
+    const has = (text) => page.waitForFunction((wanted) => lyricsLines.some((line) => line.text.includes(wanted)), text, { timeout: 15000 });
+    await importSongs(page, [song('Band - Library', 20, 6)]);
+    await play(page, 'Library');
+    // "[00:01.00]窗外下着雨 / [00:05.00]我想你的时候" in GBK, chosen by itself while the song plays.
+    await page.setInputFiles('#file-input', [file('Band - Library.lrc', 'WzAwOjAxLjAwXbSwzeLPwtfF0+oKWzAwOjA1LjAwXc7Sz+vE47XEyrG68g==')]);
+    await has('窗外下着雨');
+    // A song and its lyrics picked together, with word times.
+    const pair = song('Band - Pair', 20, 7);
+    await page.setInputFiles('#file-input', [{ name: 'Band - Pair.wav', mimeType: 'audio/wav', buffer: fs.readFileSync(pair) }, file('band - pair.LRC', Buffer.from('[00:01.00]<00:01.00>Hello <00:01.50>there\n[00:04.00]Second line').toString('base64'))]);
+    await page.waitForFunction(async () => (await MineradioLocal.listTracks(false)).tracks.some((row) => String(row.name || row.title).includes('Pair')), null, { timeout: 20000 });
+    await play(page, 'Pair');
+    await has('Hello there');
+    assert.equal(await page.evaluate(() => lyricsLines[0].words.length), 2);
+    // Still there after a restart.
+    await page.reload();
+    await page.waitForFunction(() => window.MineradioLocal && typeof setPreset === 'function' && !document.body.classList.contains('splash-active'), null, { timeout: 40000 });
+    await play(page, 'Library');
+    await has('我想你的时候');
+    assert.deepEqual([...app.net.hosts], [], 'nothing is sent anywhere');
+    assert.deepEqual(app.errors, []);
   } finally { await app.close(); }
 });
 

@@ -11,7 +11,7 @@
     <a class="brand" href="app/index.html"><img src="icons/icon-48.png" width="38" height="38" alt=""><span>Daily Music</span></a>
     <h1>Privacy Policy</h1>
     <p class="lead">Daily Music is a music player for songs you already own and, if you connect it, your Apple Music subscription. By default your music stays in your Chrome profile and nothing is uploaded. Three optional features send data off your device, and only after you turn them on: Apple Music, Google backup and online lyrics.</p>
-    <p class="scope">This policy covers the Daily Music extension for Chrome, also known as “MineRadio Local”. Effective December 29, 2026 (version 1.5.5 and later). Updated for version 1.6.3. Apple Music is optional. Its visuals move to a made-up beat; Daily Music's lyrics and captions are for local files.</p>
+    <p class="scope">This policy covers the Daily Music extension for Chrome, also known as “MineRadio Local”. Effective December 29, 2026 (version 1.5.5 and later). Updated for version 1.6.4. Apple Music is optional. Its visuals move to a made-up beat, its lyrics come from LRCLIB if you turn on online lyrics, and captions are for local files.</p>
 
     <section id="collection">
       <h2>1. What data is collected</h2>
@@ -26,7 +26,7 @@
           <tr><td>Apple Music details shown in the app: song, album, artist and playlist names, artwork links, song length and playback position</td><td>While Apple Music is connected</td><td>Shown in the app. Songs you play are kept in your queue and listening totals in your Chrome profile</td></tr>
           <tr><td>Google backup: your audio files; titles, artists, albums and the source label you give a song; song length, size, type, modified date and a fingerprint that identifies the file; playlists; a record of deleted songs; settings; visual presets; playback position; daily listening totals</td><td>Only if you agree to the backup notice and sign in with Google</td><td>A hidden app folder in your own Google Drive</td></tr>
           <tr><td>Google sign-in token</td><td>Only if you sign in with Google</td><td>Held by Chrome, and sent only to Google</td></tr>
-          <tr><td>Online lyrics: the title, artist, album and length of a local song</td><td>Only after you agree in the lyrics question or Lyrics panel. You can turn it off in the Lyrics panel</td><td>LRCLIB (lrclib.net)</td></tr>
+          <tr><td>Online lyrics: the title, artist, album and length of the song you play and the next in the queue, from your files or Apple Music</td><td>Only after you agree in the lyrics question or Lyrics panel. You can turn it off in the Lyrics panel</td><td>LRCLIB (lrclib.net)</td></tr>
         </tbody>
       </table></div>
       <p>Daily Music does not collect your Google or Apple password, name, email address or contacts. It does not read your browsing history or the contents of unrelated websites, or request your precise location, payment or health information. User-selected music and music-service content (audio, artwork, lyrics and metadata) are processed to provide playback and library features. File names and user-supplied tags may contain personal information. Apple may provide an account storefront region; online services can see the IP address of requests. It has no analytics, ads or tracking.</p>
@@ -48,7 +48,7 @@
     <section id="apple-music">
       <h2>4. Apple Music (optional)</h2>
       <p>Apple Music is off until you open it in the Account panel, read the notice and agree. Daily Music then loads Apple’s web player (MusicKit) in a separate frame from the Daily Music website, <code>349736934.github.io</code>, which GitHub hosts. While you stay signed in, the frame loads each time you open Daily Music.</p>
-      <p>You sign in with your Apple Account in Apple’s own window. Daily Music never sees your password. Apple’s player keeps its sign-in token in your browser for that frame, and the extension does not receive it. Apple Music audio is not recorded, downloaded, backed up, or analyzed by Daily Music. The visuals shown with an Apple Music song move to a beat Daily Music makes up on your computer from the song’s ID and the playback position, not from its sound; you can turn them off in the Apple Music panel. No Apple Music song data is sent to LRCLIB, and Daily Music shows no lyrics or captions for Apple Music. An active Apple Music subscription is required.</p>
+      <p>You sign in with your Apple Account in Apple’s own window. Daily Music never sees your password. Apple’s player keeps its sign-in token in your browser for that frame, and the extension does not receive it. Apple Music audio is not recorded, downloaded, backed up, or analyzed by Daily Music. The visuals shown with an Apple Music song move to a beat Daily Music makes up on your computer from the song’s ID and the playback position, not from its sound; you can turn them off in the Apple Music panel. If you turn on online lyrics, the title, artist, album and length of Apple Music songs you play or have next in the queue are sent to LRCLIB to find their lyrics; nothing else about your Apple Account or listening is sent. Apple Music songs get no captions. An active Apple Music subscription is required.</p>
       <p>Disconnecting in Daily Music removes the frame even if Apple cannot confirm sign-out. It is not loaded again unless you agree again. If remote sign-out cannot be confirmed, you can manage your Apple account separately.</p>
     </section>
 
@@ -66,7 +66,7 @@
         <li><strong>Apple</strong> (Apple Music), which receives your sign-in, searches, library requests and playback. See <a href="https://www.apple.com/legal/privacy/">Apple’s Privacy Policy</a>.</li>
         <li><strong>GitHub</strong>, which hosts the page that holds Apple’s player and receives the normal details of a web request, such as your IP address and browser type. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>.</li>
         <li><strong>Google</strong> (Google Drive), which stores your backup in your own account. See the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</li>
-        <li><strong>LRCLIB</strong> (<a href="https://lrclib.net">lrclib.net</a>), a free community lyrics database, which receives the song title, artist, album and length so it can return lyrics for local files. No audio, account details or identifiers from the extension are included.</li>
+        <li><strong>LRCLIB</strong> (<a href="https://lrclib.net">lrclib.net</a>), a free community lyrics database, which receives the song title, artist, album and length so it can return lyrics. No audio, account details or identifiers from the extension are included.</li>
       </ul>
       <p>Like any online service, each of them can see the IP address your request comes from. Daily Music does not sell data and does not share it with anyone else, including advertisers and data brokers. The other music services shown as “Coming Soon” are switched off in this version and receive nothing.</p>
     </section>
@@ -93,7 +93,7 @@
       <p>Questions or requests: <a href="mailto:A349736934a@gmail.com">A349736934a@gmail.com</a>.</p>
     </section>
 
-    <footer>Daily Music for Chrome 1.6.3</footer>
+    <footer>Daily Music for Chrome 1.6.4</footer>
   </main>
 </body>
 </html>

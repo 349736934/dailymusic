@@ -10,6 +10,7 @@ const root = path.resolve(__dirname, '..');
 const window = {};
 const context = vm.createContext({ window, self: window, console, Blob, File, ReadableStream, TextDecoder, TextEncoder, URL, setTimeout, clearTimeout, queueMicrotask, performance, crypto, structuredClone, AbortController, DOMException, DecompressionStream, Uint8Array, ArrayBuffer, DataView });
 vm.runInContext(fs.readFileSync(path.join(root, 'chrome-extension/metadata.bundle.js'), 'utf8'), context);
+window.MineRadioTextDecode = require('../chrome-extension-src/lyrics/text-decode.js');
 const { parseBlob } = window.MineradioMetadata;
 const library = fs.readFileSync(path.join(root, 'chrome-extension-src/extension-local.js'), 'utf8');
 const readableTag = vm.runInContext(`(${/function readableTag\(value\) \{[\s\S]*?\n  \}/.exec(library)[0]})`, context);
@@ -47,5 +48,5 @@ test('an MP4 whose sample entry claims no size is refused instead of hanging the
 
 test('mislabelled UTF-8 names are put right and ordinary accents are left alone', () => {
   assert.equal(readableTag(Buffer.from('晴天', 'utf8').toString('latin1')), '晴天');
-  for (const name of ['Beyoncé', 'Motörhead', 'Sigur Rós', '周杰伦', 'Plain', '', 'Ænima']) assert.equal(readableTag(name), name);
+  for (const name of ['Beyoncé', 'Motörhead', 'Sigur Rós', '周杰伦', 'Plain', '', 'Ænima', 'Mötley Crüe', 'ÀÉÈÙ', 'Déjà vu', 'Où êtes-vous', 'Ça ira', 'Rosé']) assert.equal(readableTag(name), name);
 });

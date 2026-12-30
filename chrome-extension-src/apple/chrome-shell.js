@@ -7,7 +7,7 @@
 (function (global) {
   var PAGE = 'https://349736934.github.io/dailymusic/apple-music.html';
   var ORIGIN = 'https://349736934.github.io';
-  var USED_KEY = 'dm-apple-music-used', AGREED_KEY = 'dm-apple-music-consent-v2';
+  var USED_KEY = 'dm-apple-music-used', AGREED_KEY = 'dm-apple-music-consent-v3';
   if (!global.chrome || !global.chrome.runtime || !global.chrome.runtime.id || global.DailyMusicNative) return;
 
   // Only supported integrations are shown in the public Chrome release.
@@ -124,7 +124,7 @@
       case 'appleMusic.preview': return Promise.reject(failure('APPLE_MUSIC_PREVIEW_UNAVAILABLE'));
       case 'lyrics.get': return Promise.resolve(null);
       case 'tempo.get': return Promise.resolve({ bpm: 0 });
-      case 'appleMusic.localizedNames': return Promise.reject(failure('UNKNOWN_METHOD', method));
+      case 'appleMusic.localizedNames': return ask(method, params, 12000);
       case 'app.openURL':
         if (/^https:\/\//i.test(params.url || '')) global.open(params.url, '_blank', 'noopener');
         return Promise.resolve({});

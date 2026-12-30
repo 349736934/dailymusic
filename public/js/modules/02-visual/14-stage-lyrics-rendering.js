@@ -2641,6 +2641,7 @@ function getLyricLineProgress(line, nextLine, now) {
   }
   now += 0.020;
   var nextT = nextLine && nextLine.t > line.t ? nextLine.t : Math.min((audio && audio.duration) || now + 4, line.t + (line.duration || 4.8));
+  if (line.duration > 0) nextT = Math.min(nextT, line.t + line.duration); // done before a long break, not after it
   var span = Math.max(0.75, nextT - line.t);
   var prog = Math.max(0, Math.min(1, (now - line.t) / span));
   return prog * prog * (3 - 2 * prog);
@@ -3080,6 +3081,15 @@ function markStageLyricsPlaybackResume(reason) {
   resetStageLyricResumeFrameGates();
 }
 
+// Lines are drawn ahead of time so they change smoothly. On a slow computer that can fall far behind, and
+// used to leave the stage empty. A line that is due waits this long at most, then is drawn on the spot.
+var STAGE_LYRIC_FIRST_WAIT_MS = 700, STAGE_LYRIC_NEXT_WAIT_MS = 300;
+var stageLyricDue = { index: -1, lines: null, since: 0 };
+function stageLyricOverdue(index) {
+  var now = stageLyricNowMs();
+  if (stageLyricDue.index !== index || stageLyricDue.lines !== lyricsLines) stageLyricDue = { index: index, lines: lyricsLines, since: stageLyricDue.lines === lyricsLines && stageLyricDue.since ? stageLyricDue.since : now };
+  return now - stageLyricDue.since > (stageLyrics.current ? STAGE_LYRIC_NEXT_WAIT_MS : STAGE_LYRIC_FIRST_WAIT_MS);
+}
 function tickLyricsParticles() {
   if (!fx.particleLyrics) {
     if (stageLyrics.current || stageLyrics.currentText || (stageLyrics.outgoing && stageLyrics.outgoing.length)) clearStageLyrics();
@@ -3137,7 +3147,10 @@ function tickLyricsParticles() {
     }
     return;
   }
-  if ((stageLyrics.currentIdx < 0 || !stageLyrics.current) && stageLyricWarmupPending()) {
+  var lineIsShown = newIdx === stageLyrics.currentIdx && !!stageLyrics.current;
+  var overdue = !lineIsShown && stageLyricOverdue(newIdx);
+  if (lineIsShown) stageLyricDue.since = 0;
+  if ((stageLyrics.currentIdx < 0 || !stageLyrics.current) && stageLyricWarmupPending() && !overdue) {
     return;
   }
   var displayPayload = null;
@@ -3168,10 +3181,12 @@ function tickLyricsParticles() {
         }
       }
     }
+    if (!displayed && overdue) displayed = showStageLine(displayPayload, false);
     if (!displayed) {
       requestStageLyricDemandPrewarm(displayPayload);
       return;
     }
+    stageLyricDue.since = 0;
     if (displayPayload.trackLightweight && typeof scheduleStageLyricFullTrackWarmup === 'function') {
       scheduleStageLyricFullTrackWarmup('lightweight-upgrade', 96);
     }

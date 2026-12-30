@@ -816,7 +816,7 @@ function playAlbumGaplessNextOnEnded(token) {
 var localCaptionProgressUnsubscribe = null;
 
 function isUsableTimedLocalLyric(text) {
-  return /\[\d{1,3}:\d{1,2}(?:\.\d{1,3})?\]/.test(String(text || ''));
+  return /\[\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?\]/.test(String(text || ''));
 }
 
 function clearLocalCaptionProgressSubscription() {
@@ -892,10 +892,6 @@ function startLocalAutomaticCaptions(song, token) {
 function applyLocalTrackLyricOnDemand(song, token) {
   if (typeof cancelPendingTrackFallbackLyrics === 'function') cancelPendingTrackFallbackLyrics();
   clearLocalCaptionProgressSubscription();
-  if (song && song.type === 'apple-music') {
-    setOriginalLyricsState(withLyricFallback([]), false, 'fallback');
-    return;
-  }
   if (
     song
     && window.MineRadioLyricsRuntime

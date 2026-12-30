@@ -997,7 +997,6 @@ function parseCustomLyricText(text) {
 }
 function applyCustomLyricState(song, silent, renderOptions) {
   song = song || currentLyricSong();
-  if (song && song.type === 'apple-music') return false;
   var entry = getCustomLyricEntry(song);
   if (!entry || !String(entry.text || '').trim()) {
     if (!silent) openCustomLyricModal();

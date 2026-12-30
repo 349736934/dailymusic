@@ -55,12 +55,15 @@
 
   function sameNames(a, b) { return a.title === b.title && a.artist === b.artist && a.album === b.album; }
 
+  /** "01. 五月天" and "03 - Hello" carry a track number from the file name. */
+  function withoutTrackNumber(text) { return text.replace(/^(?:\d{1,3}\s*[.)、_]\s*|0\d\s*-?\s*|\d{1,3}\s+-\s+)(?=\D)/, ''); }
+
   /** The names as given, then cleaned up: no "(feat. …)", "(Original)", "- Single", one artist. */
   function variants(names) {
     var given = { title: trim(names.title), artist: trim(names.artist), album: trim(names.album) };
     if (!given.artist) {
       // Files without tags are often named "Title - Artist" or "Artist - Title".
-      var bare = given.title.replace(/#[A-Za-z0-9]{3,8}$/, '').replace(/\.(?:mp3|m4a|flac|wav|aac|ogg|opus)$/i, '').trim();
+      var bare = withoutTrackNumber(given.title).replace(/#[A-Za-z0-9]{3,8}$/, '').replace(/\.(?:mp3|m4a|flac|wav|aac|ogg|opus)$/i, '').trim();
       var parts = bare.split(/\s*-\s*/).filter(Boolean);
       if (parts.length === 2) {
         return [
@@ -72,7 +75,7 @@
       return [{ title: bare, artist: '', album: '' }];
     }
     var list = [given];
-    var tidy = { title: cleanedTitle(given.title), artist: primaryArtist(given.artist), album: cleanedAlbum(given.album) };
+    var tidy = { title: cleanedTitle(given.title), artist: primaryArtist(withoutTrackNumber(given.artist)), album: cleanedAlbum(given.album) };
     if (!list.some(function (item) { return sameNames(item, tidy); })) list.push(tidy);
     var bareTitle = barestTitle(given.title);
     var bare2 = { title: bareTitle, artist: tidy.artist, album: '' };
@@ -85,6 +88,7 @@
   function found(item) {
     if (!item || typeof item !== 'object') return null;
     var synced = String(item.syncedLyrics || '');
+    if (firstStamp(synced) === null) synced = ''; // only empty time tags
     var plain = String(item.plainLyrics || '');
     var instrumental = item.instrumental === true;
     if (!synced && !plain && !instrumental) return null;
@@ -92,17 +96,47 @@
     return { synced: synced, plain: plain, instrumental: instrumental, duration: isFinite(length) && length > 0 ? length : null, title: String(item.trackName || '') };
   }
 
-  function score(item, duration) {
+  function score(item, duration, wanted) {
     var value = 0;
     if (item.syncedLyrics) value += 20;
     if (item.plainLyrics) value += 1;
-    if (duration > 0 && Number(item.duration) > 0) value -= Math.min(15, Math.abs(Number(item.duration) - duration));
+    if (duration > 0) value -= Number(item.duration) > 0 ? Math.min(15, Math.abs(Number(item.duration) - duration)) : 10;
+    // "Hello" rather than "Hello (Live)" or "Hello Again", unless that is the one that was asked for.
+    if (wanted && trim(item.trackName).toLowerCase() !== wanted.toLowerCase()) value -= comparable(item.trackName) === comparable(wanted) ? (extraWords(item.trackName, wanted) ? 2.5 : 0) : 5;
     return value;
   }
+  var OTHER_VERSION = /live|remix|cover|acoustic|karaoke|instrumental|demo|sped|slowed|nightcore|mix|版|现场|現場|伴奏|翻唱|ライブ/i;
+  function extraWords(title, wanted) { return OTHER_VERSION.test(title) !== OTHER_VERSION.test(wanted); }
 
-  function best(list, duration) {
-    var winner = null;
-    list.forEach(function (item) { if (!winner || score(item, duration) > score(winner, duration)) winner = item; });
+  function firstStamp(text) {
+    var tag = /\[(\d{1,3}):(\d{1,2}(?:[.:]\d{1,3})?)\]\s*[^\s\[]/.exec(String(text || ''));
+    return tag ? Number(tag[1]) * 60 + Number(tag[2].replace(':', '.')) : null;
+  }
+  function asianShare(text) {
+    var letters = String(text || '').replace(TIMED_TAG, '').match(/\p{L}/gu) || [];
+    return letters.length ? letters.filter(function (c) { return /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(c); }).length / letters.length : 0;
+  }
+  function middle(values) { values = values.slice().sort(function (a, b) { return a - b; }); return values[values.length >> 1]; }
+
+  /** The best entry. LRCLIB often has several for one song; one that disagrees with the rest on the
+      timing, or is a romanized or translated copy, is passed over. */
+  function best(list, duration, wanted) {
+    var peers = list.filter(function (item) { return item.syncedLyrics && (!(duration > 0) || Math.abs(Number(item.duration) - duration) <= SYNC_TOLERANCE); });
+    var start = null, asian = null;
+    if (peers.length >= 3) {
+      start = middle(peers.map(function (item) { return firstStamp(item.syncedLyrics) || 0; }));
+      asian = middle(peers.map(function (item) { return asianShare(item.syncedLyrics); })) > 0.25;
+    }
+    function value(item) {
+      var total = score(item, duration, wanted);
+      if (start !== null && item.syncedLyrics) {
+        total -= Math.min(4, Math.max(0, Math.abs((firstStamp(item.syncedLyrics) || 0) - start) - 0.4));
+        if ((asianShare(item.syncedLyrics) > 0.25) !== asian) total -= 4;
+      }
+      return total;
+    }
+    var winner = null, most = 0;
+    list.forEach(function (item) { var points = value(item); if (!winner || points > most) { winner = item; most = points; } });
     return winner;
   }
 
@@ -222,7 +256,7 @@
           var title = comparable(item && item.trackName);
           return title && (!wanted || title === wanted || title.indexOf(wanted) === 0 || wanted.indexOf(title) === 0);
         });
-        return found(best(sameSong, duration));
+        return found(best(sameSong, duration, names.title));
       });
     }
 
@@ -236,7 +270,7 @@
           var wanted = comparable(title);
           close = close.filter(function (item) { return comparable(item.trackName) === wanted; });
         }
-        return found(best(close, duration));
+        return found(best(close, duration, title));
       });
     }
 
@@ -246,8 +280,8 @@
 
       function accept(hit, tolerance) {
         if (!hit) return null;
-        if (hit.instrumental && !hit.synced && !hit.plain) return { synced: '', plain: '', instrumental: true };
         var lengthMatches = !(duration > 0) || hit.duration == null || Math.abs(hit.duration - duration) <= tolerance;
+        if (hit.instrumental && !hit.synced && !hit.plain) return lengthMatches ? { synced: '', plain: '', instrumental: true } : null;
         if (hit.synced && lengthMatches) return { synced: hit.synced, plain: hit.plain, instrumental: false };
         var words = hit.plain || stripTimestamps(hit.synced);
         if (!plainFallback && words) plainFallback = words;
@@ -347,7 +381,8 @@
 
   /** Untimed lyrics spread across the song (longer lines get more time), so they still scroll. */
   function spreadPlain(plain, duration) {
-    var lines = String(plain || '').split(/\r?\n/).map(function (line) { return line.trim(); }).filter(Boolean);
+    var lines = String(plain || '').split(/\r?\n/).map(function (line) { return line.trim(); })
+      .filter(function (line) { return line && !/^\[[^\]]*\]$/.test(line); }); // no [Chorus] headings
     duration = Number(duration) || 0;
     if (!lines.length || duration <= 0) return '';
     var start = Math.min(12, duration * 0.06);

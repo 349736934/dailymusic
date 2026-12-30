@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.6.4 — 2026-12-30
+
+- Lyrics appear with the first line. They used to wait until the whole song's lyrics were drawn,
+  which could leave the screen empty on slower computers.
+- Lyrics for Apple Music songs, from LRCLIB, once you agree to online lyrics. Everyone is asked about
+  Apple Music again, because the song's title, artist, album and length are now part of that.
+- Lyrics files can be picked together with songs or added later to songs in the library. GBK, Big5,
+  Shift JIS, EUC-KR and UTF-16 files are readable, and so are song tags with the wrong encoding.
+- Word-by-word times, [offset:] tags, translations and two voices at the same time are read properly.
+- Better choice between several LRCLIB entries: not a live version, and not one with odd timing.
+- Lyrics without times are shown at once, and lined up with the singing much more closely.
+
 ## 1.6.3 — 2026-12-30
 
 - Visuals are back for Apple Music. Daily Music can't hear Apple's player, so they move to a made-up

@@ -1,6 +1,6 @@
 # Daily Music for Chrome notices
 
-Daily Music 1.6.3 (formerly MineRadio Local) is a modified browser edition of MineRadio. Upstream copyright (C) 2026
+Daily Music 1.6.4 (formerly MineRadio Local) is a modified browser edition of MineRadio. Upstream copyright (C) 2026
 XxHuberrr. This distribution is licensed under GPL-3.0-only; see `LICENSE`.
 
 The extension preserves the upstream MineRadio renderer, interface, lyrics,
@@ -23,9 +23,10 @@ Open Chinese Convert (OpenCC), Apache License 2.0.
 
 Local music remains local by default. Apple Music is an optional integration
 using Apple's MusicKit player in an isolated cross-origin iframe. The extension
-does not download or record Apple Music audio, analyze it for visuals, or send
-Apple Music track metadata to the community lyrics service. Local-file
-visualization, captions and optional LRCLIB lookup are separate. Apple Music is
+does not download, record or analyze Apple Music audio. If online lyrics are
+turned on, a song's title, artist, album and length are sent to LRCLIB, for
+local files and Apple Music songs alike. Captions are for local files only.
+Apple Music is
 a trademark of Apple Inc.; this independent extension is not endorsed by Apple.
 
 Spotify, NetEase, QQ, Kugou and Qishui integrations are unavailable and hidden
@@ -38,7 +39,7 @@ modifications and required build scripts, available in accordance with the
 license. Upstream project: https://github.com/XxHuberrr/Mineradio .
 The upstream link alone is not a source distribution for this modified build.
 The complete source for this version is at
-https://github.com/349736934/dailymusic/tree/chrome-v1.6.3 .
+https://github.com/349736934/dailymusic/tree/chrome-v1.6.4 .
 
 MineRadio name, MR logo, original interface design, particle visuals, and
 cinematic camera expression belong to their respective creator(s), as described

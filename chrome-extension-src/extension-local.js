@@ -40,6 +40,7 @@
   var objectUrls = new Map();
   var fileHandles = new WeakMap();
   var pendingSidecars = new Map();
+  var usedSidecars = new Set();
   var cachedTrackRows = new Map();
   var captionListeners = new Set();
   var activeCaptionGenerations = new Map();
@@ -197,13 +198,9 @@
     return (text || String(fallback || '')).slice(0, max || 1000);
   }
 
-  // Many WAV and older MP3 files hold UTF-8 names that are labelled as Western text, so 晴天 arrives as
-  // "æ\u0099´å¤©". Text that is valid UTF-8 underneath is turned back; ordinary accents are not valid UTF-8.
+  // Tags whose encoding was mislabelled (lyrics/text-decode.js).
   function readableTag(value) {
-    var text = String(value == null ? '' : value);
-    if (!/[\u0080-\u00ff]/.test(text) || /[^\u0000-\u00ff]/.test(text)) return text;
-    try { return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(text, function (c) { return c.charCodeAt(0); })); }
-    catch (_) { return text; }
+    return window.MineRadioTextDecode ? window.MineRadioTextDecode.repair(value) : String(value == null ? '' : value);
   }
 
   function stripExtension(name) {
@@ -212,6 +209,8 @@
 
   function filenameFallback(file) {
     var base = stripExtension(file && file.name || mineRadioT('library.localTrack', '本地歌曲')).trim();
+    // "01. Artist - Title" and "01 - Artist - Title" start with a track number.
+    base = base.replace(/^\d{1,3}\s*(?:[.)、_]\s*|-\s+)(?=\S.*\s-\s)/, '');
     var match = /^(.+?)\s+-\s+(.+)$/.exec(base);
     return match ? { artist: match[1].trim(), title: match[2].trim() } : { artist: mineRadioT('library.localFile', '本地文件'), title: base || mineRadioT('library.localTrack', '本地歌曲') };
   }
@@ -244,21 +243,26 @@
 
   function decodeLyrics(common) {
     var items = Array.isArray(common && common.lyrics) ? common.lyrics : [];
+    var plain = '';
     for (var i = 0; i < items.length; i++) {
-      var item = items[i] || {};
-      if (Array.isArray(item.syncText) && item.syncText.length) {
+      var item = typeof items[i] === 'string' ? { text: items[i] } : items[i] || {};
+      // Times counted in MPEG frames (format 1) would be wrong by a factor, so they are not used.
+      if (Array.isArray(item.syncText) && item.syncText.length && item.timeStampFormat !== 1) {
         var synchronized = item.syncText.map(function (line) {
           var totalMs = Math.max(0, Math.round(Number(line && line.timestamp) || 0));
           var min = Math.floor(totalMs / 60000);
           var sec = Math.floor((totalMs % 60000) / 1000);
           var ms = totalMs % 1000;
-          return '[' + String(min).padStart(2, '0') + ':' + String(sec).padStart(2, '0') + '.' + String(ms).padStart(3, '0') + ']' + cleanText(line && line.text, '', 4000);
-        }).filter(Boolean).join('\n');
-        if (synchronized) return synchronized.slice(0, 524288);
+          return '[' + String(min).padStart(2, '0') + ':' + String(sec).padStart(2, '0') + '.' + String(ms).padStart(3, '0') + ']' + cleanText(readableTag(line && line.text), '', 4000).replace(/\s*[\r\n]+\s*/g, ' ');
+        }).join('\n');
+        if (/\][^\[\s]/.test(synchronized)) return synchronized.slice(0, 524288);
       }
-      if (item.text) return cleanText(item.text, '', 524288);
+      // A file can hold plain and timed lyrics side by side: the timed ones win.
+      var text = cleanText(readableTag(item.text), '', 524288);
+      if (/\[\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?\]/.test(text)) return text;
+      if (!plain) plain = text;
     }
-    return '';
+    return plain;
   }
 
   async function parseTrack(file, relativePath, handle) {
@@ -285,13 +289,12 @@
     if (firstPicture && firstPicture.data && firstPicture.data.byteLength <= 6 * 1024 * 1024) {
       coverBlob = new Blob([firstPicture.data], { type: cleanText(firstPicture.format, 'image/jpeg', 100) });
     }
-    var key = stripExtension(file.name).toLowerCase();
-    var sidecar = pendingSidecars.get(key);
+    var sidecar = takeSidecar(relativePath || file.webkitRelativePath || file.name);
     var lyric = '';
     var lyricSource = '';
     if (sidecar) {
       try {
-        lyric = cleanText(await sidecar.text(), '', 524288);
+        lyric = await readLyricFile(sidecar);
         if (lyric) lyricSource = 'sidecar';
       } catch (_) {}
     }
@@ -473,7 +476,7 @@
         failures.push({ name: file.name, error: cleanText(error && error.message, 'LOCAL_IMPORT_FAILED', 300) });
       }
     }
-    pendingSidecars.clear();
+    var attachedLyrics = await attachWaitingLyrics();
     var snapshot = await listTracks(false);
     var importedTracks = [];
     for (var importedIndex = 0; importedIndex < importedRows.length; importedIndex++) {
@@ -481,6 +484,7 @@
     }
     if (importedRows.length) notifyLibraryChanged('import');
     return Object.assign({}, snapshot, {
+      attachedLyrics: attachedLyrics,
       importedTrackIds: importedRows.map(function (row) { return row.id; }),
       importedFingerprints: importedRows.map(function (row) { return row.fingerprint; }),
       importedTracks: importedTracks,
@@ -502,11 +506,55 @@
     }
   }
 
+  // Lyrics files wait here, by path, until their songs are read.
   function registerSidecars(files) {
-    pendingSidecars.clear();
     Array.from(files || []).forEach(function (file) {
-      if (file && LRC_EXT.test(file.name || '')) pendingSidecars.set(stripExtension(file.name).toLowerCase(), file);
+      if (file && LRC_EXT.test(file.name || '')) pendingSidecars.set(stem(file.webkitRelativePath || file.name), file);
     });
+  }
+  function stem(path) { return stripExtension(path).toLowerCase().replace(/\\/g, '/').normalize('NFC'); }
+  function baseStem(path) { return stem(path).split('/').pop(); }
+  function takeSidecar(path) {
+    var key = stem(path);
+    if (!pendingSidecars.has(key)) {
+      // Not in the same folder (a separate Lyrics folder, say): the same file name will do.
+      key = Array.from(pendingSidecars.keys()).find(function (other) { return baseStem(other) === baseStem(path); });
+    }
+    var file = key === undefined ? null : pendingSidecars.get(key) || null;
+    if (file) usedSidecars.add(file);
+    return file;
+  }
+  async function readLyricFile(file) {
+    var data = await file.arrayBuffer();
+    var text = window.MineRadioTextDecode ? window.MineRadioTextDecode.decodeBytes(data) : new TextDecoder().decode(data);
+    return cleanText(text, '', 524288);
+  }
+  // Lyrics files chosen without their songs belong to songs already in the library.
+  async function attachWaitingLyrics() {
+    var waiting = Array.from(pendingSidecars.entries()).filter(function (entry) { return !usedSidecars.has(entry[1]); });
+    pendingSidecars.clear(); usedSidecars.clear();
+    if (!waiting.length) return [];
+    var rows = await getAll(TRACK_STORE), attached = [];
+    function squash(text) { return String(text || '').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu, ''); }
+    for (var i = 0; i < waiting.length; i++) {
+      var path = waiting[i][0], name = squash(baseStem(path)), lyric = '';
+      var matches = rows.filter(function (row) { return stem(row.relativePath) === path; });
+      if (!matches.length) matches = rows.filter(function (row) { return baseStem(row.relativePath || '') === baseStem(path); });
+      if (!matches.length && name) matches = rows.filter(function (row) { return [squash(row.artist + row.name), squash(row.name + row.artist)].indexOf(name) >= 0; });
+      if (!matches.length && name) { matches = rows.filter(function (row) { return squash(row.name) === name; }); if (matches.length > 1) matches = []; }
+      if (!matches.length) continue;
+      try { lyric = await readLyricFile(waiting[i][1]); } catch (_) {}
+      if (!lyric) continue;
+      for (var m = 0; m < matches.length; m++) {
+        var record = await getOne(TRACK_STORE, matches[m].id);
+        if (!record) continue;
+        record.lyric = lyric; record.lyricSource = 'sidecar'; record.updatedAt = Date.now();
+        await putOne(TRACK_STORE, record);
+        attached.push({ localFileId: record.id, lyric: lyric, lyricSource: 'sidecar' });
+      }
+    }
+    if (attached.length) notifyLibraryChanged('lyrics');
+    return attached;
   }
 
   async function chooseLocalMusic(kind) {
@@ -535,8 +583,7 @@
     } else {
       return null;
     }
-    registerSidecars(allFiles);
-    return allFiles.filter(function (file) { return AUDIO_EXT.test(file.name || ''); });
+    return allFiles.filter(function (file) { return AUDIO_EXT.test(file.name || '') || LRC_EXT.test(file.name || ''); });
   }
 
   async function reconnectLibrary() {
@@ -1413,6 +1460,8 @@
   window.MineradioLocal = {
     lyricsFetch: lyricsFetch,
     chooseLocalMusic: chooseLocalMusic,
+    registerLyricFiles: registerSidecars,
+    attachWaitingLyrics: attachWaitingLyrics,
     reconnectLibrary: reconnectLibrary,
     listTracks: listTracks,
     getTrack: getTrack,
@@ -1520,8 +1569,8 @@
     try {
       var queue = window.playQueue;
       var song = Array.isArray(queue) && typeof window.currentIdx === 'number' ? queue[window.currentIdx] : null;
-      if (!song || !song.localFileId || typeof window.applyLocalTrackLyricOnDemand !== 'function') return;
-      var made = /caption|transcribed/i.test(String(song.lyricSource || ''));
+      if (!song || !(song.localFileId || song.appleMusicId) || typeof window.applyLocalTrackLyricOnDemand !== 'function') return;
+      var made = /caption|transcribed|estimated/i.test(String(song.lyricSource || ''));
       if (!made && typeof window.isUsableTimedLocalLyric === 'function' && window.isUsableTimedLocalLyric(song.lyric)) return;
       if (made) { song.lyric = ''; song.lyricSource = ''; }
       window.applyLocalTrackLyricOnDemand(song, window.trackSwitchToken);

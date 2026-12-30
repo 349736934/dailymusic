@@ -1,11 +1,11 @@
 # Building Daily Music for Chrome
 
-You need Node.js 20 or newer with npm. Packaging also uses the `zip` and `unzip` commands, which macOS and most Linux systems have. The 1.6.3 release check was last run with Node.js 22.23.
+You need Node.js 20 or newer with npm. Packaging also uses the `zip` and `unzip` commands, which macOS and most Linux systems have. The 1.6.4 release check was last run with Node.js 22.23.
 
 ```sh
 npm ci --ignore-scripts
 npm run build:chrome      # writes chrome-extension/
-npm run verify:release    # compares it with the 1.6.3 package
+npm run verify:release    # compares it with the 1.6.4 package
 ```
 
 `npm ci` installs the exact versions in `package-lock.json`. If esbuild reports a missing binary, run `npm rebuild esbuild`.
@@ -31,7 +31,7 @@ npm run package:chrome
 
 This writes to `release/`:
 
-- `Daily-Music-1.6.3-chrome-web-store.zip`: upload this to the Chrome Web Store.
+- `Daily-Music-1.6.4-chrome-web-store.zip`: upload this to the Chrome Web Store.
 - `Daily-Music-Complete-Source.zip`: this project, for GPL-3.0. Publish it with the matching version.
 
 ## Tests

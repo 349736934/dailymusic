@@ -39,7 +39,7 @@
     if (lyrics.hasChosen()) { close(); clearInterval(watch); return; }
     if (card || document.body.classList.contains('splash-active') || document.querySelector('.mineradio-local-consent, #dm-visuals-unavailable')) return;
     var song = current(), media = global.audio;
-    if (!song || song.type === 'apple-music' || song.appleMusicId || !media || media.paused || !(media.currentTime > 1.5)) return;
+    if (!song || song.appleStation || !media || media.paused || !(media.currentTime > 1.5)) return;
     var own = /sidecar|embedded|custom/.test(String(song.lyricSource || ''));
     if (own && song.lyric) return;
     show();
