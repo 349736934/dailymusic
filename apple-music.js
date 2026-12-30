@@ -30,7 +30,7 @@
       if (!global.DAILY_MUSIC_APPLE_TOKEN) return reject(fail('MUSICKIT_NOT_REGISTERED', 'No Apple Music token'));
       var give = setTimeout(function () { reject(fail('APPLE_MUSIC_UNREACHABLE', 'Apple Music did not answer')); }, 20000);
       function ready() {
-        Promise.resolve(global.MusicKit.configure({ developerToken: global.DAILY_MUSIC_APPLE_TOKEN, app: { name: 'Daily Music', build: '1.6.3' } }))
+        Promise.resolve(global.MusicKit.configure({ developerToken: global.DAILY_MUSIC_APPLE_TOKEN, app: { name: 'Daily Music', build: '1.6.4' } }))
           .then(function (instance) {
             clearTimeout(give);
             music = instance || global.MusicKit.getInstance();
@@ -269,9 +269,18 @@
     if (now === s.loading || now === s.waiting || now === s.stalled) return 'loading';
     return 'stopped';
   }
+  // MusicKit can round the position to whole seconds. Its media element knows the exact one, which keeps
+  // lyrics in time. Only the position is read.
+  function position() {
+    var time = isFinite(music.currentPlaybackTime) ? Number(music.currentPlaybackTime) || 0 : 0;
+    var exact = Array.prototype.find.call(document.querySelectorAll('audio, video'), function (media) {
+      return !media.paused && isFinite(media.currentTime) && Math.abs(media.currentTime - time) <= 1.5;
+    });
+    return exact ? exact.currentTime : time;
+  }
   function publish() {
     if (!music) return;
-    var event = { id: current, status: current ? stateName() : 'stopped', time: isFinite(music.currentPlaybackTime) ? Number(music.currentPlaybackTime) || 0 : 0 };
+    var event = { id: current, status: current ? stateName() : 'stopped', time: position(), at: Date.now() };
     var item = music.nowPlayingItem;
     if (current.indexOf('station:') === 0 && item) event.nowPlaying = { title: item.title || '', artist: item.artistName || '', artwork: art(item.artwork || item.attributes && item.attributes.artwork, 400) };
     emit('appleMusic.playback', event);
