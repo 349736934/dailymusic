@@ -21,6 +21,16 @@ section{scroll-margin-top:20px}.lead{font-size:1.1rem}.scope{color:var(--muted);
     <p class="lead">Daily Music is a music player for songs you already own and, if you connect it, your Apple Music subscription. By default your music stays in your Chrome profile and nothing is uploaded. Three optional features send data off your device, and only after you turn them on: Apple Music, Google backup and online lyrics.</p>
     <p class="scope">This policy covers the Daily Music extension for Chrome, also known as “MineRadio Local”. Updated December 30, 2026 for version 1.6.4. Features depend on the installed version. Apple Music is optional; from version 1.6.3 its visuals move to a made-up beat, from version 1.6.4 its lyrics come from LRCLIB if you turn on online lyrics, and captions are for local files only.</p>
 
+    <section id="summary">
+      <h2>In short</h2>
+      <ul>
+        <li><strong>Collection.</strong> The music you import, what you do in the app and, only if you turn a feature on, what that feature needs. <a href="#collection">Section 1</a>.</li>
+        <li><strong>Handling and use.</strong> Only to play your music and run the features you see. Your files are played, analyzed and captioned on your own computer. <a href="#handling">Section 2</a>.</li>
+        <li><strong>Storage.</strong> In your Chrome profile, and in your own Google Drive if you turn on backup. The developer has no server and keeps no copy. <a href="#storage">Section 5</a>.</li>
+        <li><strong>Sharing.</strong> Only with Apple, GitHub, Google and LRCLIB, each only for the feature you turn on. Data is never sold. <a href="#sharing">Section 6</a>.</li>
+      </ul>
+    </section>
+
     <section id="collection">
       <h2>1. What data is collected</h2>
       <p>Daily Music has no accounts of its own and no developer-operated analytics backend. Music storage and optional third-party processing are described below.</p>
@@ -37,6 +47,13 @@ section{scroll-margin-top:20px}.lead{font-size:1.1rem}.scope{color:var(--muted);
           <tr><td>Online lyrics: the title, artist, album and length of the song you play and the next in the queue, from your files or, from version 1.6.4, Apple Music</td><td>Only after you agree in the lyrics question or Lyrics panel. You can turn it off in the Lyrics panel</td><td>LRCLIB (lrclib.net)</td></tr>
         </tbody>
       </table></div>
+      <p>In the categories used by the Chrome Web Store, this is:</p>
+      <ul>
+        <li><strong>Personally identifiable information.</strong> File names and song tags can contain personal details, because you choose the files. Google backup and Apple Music are linked to the accounts you sign in with, although Daily Music does not receive your name or email address.</li>
+        <li><strong>Authentication information.</strong> The Google sign-in token, which Chrome holds and which is used only for your own Drive. Apple’s sign-in token stays inside Apple’s player.</li>
+        <li><strong>User activity.</strong> Playback position, daily listening totals, and Apple Music searches and playback.</li>
+      </ul>
+      <p>Health, financial, location, web history, personal communications and website content are not collected.</p>
       <p>Daily Music does not collect your Google or Apple password, name, email address or contacts. It does not read your browsing history or the contents of unrelated websites, or request your precise location, payment or health information. User-selected music and music-service content (audio, artwork, lyrics and metadata) are processed to provide playback and library features. File names and user-supplied tags may contain personal information. Apple may provide an account storefront region; online services can see the IP address of requests. Daily Music has no analytics, ads or tracking.</p>
     </section>
 
@@ -61,9 +78,10 @@ section{scroll-margin-top:20px}.lead{font-size:1.1rem}.scope{color:var(--muted);
     </section>
 
     <section id="storage">
-      <h2>5. Storage, security and deletion</h2>
+      <h2>5. How data is stored, kept, secured and deleted</h2>
       <p><strong>On your computer.</strong> Data stays in your Chrome profile until you delete it. You can delete songs and playlists in the app. Removing the extension from Chrome deletes everything it stored there. Your original music files are never deleted.</p>
       <p><strong>In Google Drive.</strong> The backup stays until you delete it. Deleting a song in Daily Music removes its Drive copy the next time backup runs. Signing out stops backup and keeps the backup you already have. From version 1.6.2 it stops straight away in every Daily Music tab, including a song that is still being copied, and the extension remembers on your computer that you signed out, so backup stays off until you sign in again. To erase it, open Google Drive in a browser, go to Settings, then Manage apps, find Daily Music and choose “Delete hidden app data”. You can also remove Daily Music’s access at <a href="https://myaccount.google.com/connections">myaccount.google.com/connections</a>.</p>
+      <p><strong>With other services.</strong> The developer has no server, so no copy is kept there. Apple, GitHub and LRCLIB keep what they receive for as long as their own policies say.</p>
       <p><strong>Security.</strong> Data sent to Apple, GitHub, Google and LRCLIB is encrypted in transit with HTTPS. Data in your Chrome profile is protected by your computer’s own account and disk security. All of the extension’s own code is included in the package. The only code loaded from the internet is Apple’s player and the page that holds it, which run in the separate frame described above and cannot reach the extension’s data.</p>
     </section>
 
