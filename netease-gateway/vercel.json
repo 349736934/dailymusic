@@ -1,0 +1,24 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/gateway.js": {
+      "excludeFiles": "node_modules/ffprobe-static/bin/**",
+      "includeFiles": "{node_modules/**,src/ncm-cli-login-capture.cjs,src/ncm-cli-contract-trace.cjs}",
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/health",
+      "destination": "/api/gateway?path=/health"
+    },
+    {
+      "source": "/api/health",
+      "destination": "/api/gateway?path=/api/health"
+    },
+    {
+      "source": "/api/netease/:path*",
+      "destination": "/api/gateway?path=/api/netease/:path*"
+    }
+  ]
+}

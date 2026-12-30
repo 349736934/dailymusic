@@ -1,0 +1,17 @@
+{
+  "extensionName": {
+    "message": "Daily Music: Music Visualizer & Lyrics"
+  },
+  "extensionShortName": {
+    "message": "Daily Music"
+  },
+  "extensionDescription": {
+    "message": "Play local music with 3D visuals, lyrics and captions. Optional Apple Music playback and Google Drive backup."
+  },
+  "actionTitle": {
+    "message": "Open Daily Music"
+  },
+  "commandDescription": {
+    "message": "Open Daily Music"
+  }
+}

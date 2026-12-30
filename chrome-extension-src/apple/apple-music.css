@@ -1,0 +1,440 @@
+/* Apple Music panel (Daily Music for Mac). */
+.am-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 640;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 5, 8, .52);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.am-modal[hidden] { display: none !important; }
+.am-panel {
+  width: min(720px, calc(100vw - 32px));
+  max-height: min(86vh, 860px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  background: linear-gradient(160deg, rgba(40, 26, 32, .96), rgba(14, 15, 19, .97) 46%);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .55), inset 0 1px rgba(255, 255, 255, .06);
+  color: #eef1f3;
+  font-family: var(--mineradio-ui-font);
+  overflow: hidden;
+}
+.am-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 22px 26px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, .07);
+}
+.am-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #fb5c74, #fa233b);
+  box-shadow: 0 8px 22px rgba(250, 35, 59, .32);
+  position: relative;
+}
+.am-logo::after {
+  content: "♪";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  color: #fff;
+}
+.am-header h2 { flex: 1; margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+.am-close {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  background: rgba(255, 255, 255, .05);
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+}
+.am-body { padding: 18px 26px 22px; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+.am-account { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.am-lead { margin: 0; font-size: 14px; line-height: 1.6; color: rgba(238, 241, 243, .78); }
+.am-notice { margin: 0; font-size: 13px; color: #f3c97a; }
+.am-primary, .am-secondary {
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 12px;
+  font: 600 13px/1 var(--mineradio-ui-font);
+  cursor: pointer;
+}
+.am-primary { border: 1px solid rgba(250, 70, 90, .6); background: linear-gradient(145deg, rgba(251, 92, 116, .9), rgba(250, 35, 59, .9)); color: #fff; }
+.am-secondary { border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .05); color: #eef1f3; }
+.am-tabs { display: flex; gap: 8px; }
+.am-tab {
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  background: rgba(255, 255, 255, .04);
+  color: rgba(238, 241, 243, .72);
+  font: 600 13px/1 var(--mineradio-ui-font);
+  cursor: pointer;
+}
+.am-tab.active { background: rgba(255, 255, 255, .14); color: #fff; border-color: rgba(255, 255, 255, .22); }
+.am-search {
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  background: rgba(255, 255, 255, .06);
+  color: #fff;
+  font: 500 14px/1 var(--mineradio-ui-font);
+  outline: none;
+}
+.am-search:focus { border-color: rgba(250, 70, 90, .55); }
+.am-list { display: flex; flex-direction: column; gap: 4px; min-height: 120px; }
+.am-listhead { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.am-playall { align-self: flex-start; margin-bottom: 6px; }
+.am-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.am-row:hover { background: rgba(255, 255, 255, .06); }
+.am-row.am-unplayable { opacity: .5; }
+.am-art { width: 44px; height: 44px; border-radius: 8px; background: rgba(255, 255, 255, .07); overflow: hidden; }
+.am-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.am-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.am-copy strong, .am-copy small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.am-copy strong { font-size: 14px; font-weight: 600; }
+.am-copy small { font-size: 12px; color: rgba(238, 241, 243, .56); }
+.am-time { font-size: 12px; color: rgba(238, 241, 243, .5); font-variant-numeric: tabular-nums; }
+.am-empty { margin: 18px 0; text-align: center; color: rgba(238, 241, 243, .55); font-size: 13px; }
+.am-settings { margin-top: 6px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .07); display: flex; flex-direction: column; gap: 10px; }
+.am-toggle { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; line-height: 1.5; color: rgba(238, 241, 243, .78); cursor: pointer; }
+.am-toggle input { margin-top: 3px; accent-color: #fa3c55; }
+.am-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(238, 241, 243, .6);
+  font: 500 12px/1.4 var(--mineradio-ui-font);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.am-link:hover { color: #fff; }
+/* Apple Music card in the Account list. */
+.provider-logo.apple-music { background: linear-gradient(145deg, #fb5c74, #fa233b) !important; color: #fff !important; }
+.am-credit { margin: 0; font-size: 12px; color: rgba(238, 241, 243, .5); }
+.am-credit a { color: rgba(250, 120, 135, .95); }
+.tag-source.apple-music {
+  color: #fff !important;
+  background: linear-gradient(145deg, rgba(251, 92, 116, .9), rgba(250, 35, 59, .9)) !important;
+  border-color: rgba(250, 70, 90, .7) !important;
+}
+
+
+.am-hint { margin: 0; font-size: 12px; line-height: 1.5; color: rgba(238, 241, 243, .55); }
+.am-connected { margin: 0; font-size: 16px; font-weight: 600; color: #fff; }
+.am-connected::before { content: "✓"; display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 8px; border-radius: 50%; background: #2fbf71; color: #fff; font-size: 12px; vertical-align: 1px; }
+.am-done { align-self: flex-end; margin-top: 4px; min-width: 96px; }
+.am-library { align-self: flex-start; margin-top: 4px; }
+.am-back { padding-left: 0; }
+.am-pltitle { margin: 0; }
+.am-more { align-self: center; margin-top: 8px; }
+.am-time { font-size: 12px; color: rgba(238, 241, 243, .5); font-variant-numeric: tabular-nums; }
+
+/* ---------- Apple Music pages on the home screen ---------- */
+.amb-browser { display: none; }
+body.am-browser-open #empty-home > .empty-home-shell { display: none; }
+body.am-browser-open .amb-browser {
+  display: flex; flex-direction: column; width: 100%; height: 100%; min-width: 0; min-height: 0; box-sizing: border-box;
+  border-radius: 22px; border: 1px solid rgba(255, 255, 255, .095);
+  /* Nearly opaque instead of a live blur: blurring the moving visuals behind a
+     full-size panel every frame is what made clicks feel slow. */
+  background: linear-gradient(142deg, rgba(20, 23, 29, .94), rgba(9, 10, 14, .96));
+  box-shadow: 0 20px 64px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .06);
+  contain: layout paint style;
+  font-family: var(--mineradio-ui-font); color: #fff; overflow: hidden;
+}
+.amb-head { flex: 0 0 auto; display: flex; align-items: center; gap: 14px; padding: 14px 22px 4px; min-width: 0; }
+.amb-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; min-width: 0; padding: 2px; }
+.amb-chips::-webkit-scrollbar { display: none; }
+.amb-chip {
+  flex: 0 0 auto; padding: 7px 13px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, .13); background: rgba(255, 255, 255, .05);
+  color: rgba(246, 247, 248, .84); font: 700 12px/1 var(--mineradio-ui-font); letter-spacing: .02em;
+  transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+.amb-chip:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+.amb-chip.active { background: rgba(255, 255, 255, .9); border-color: transparent; color: #0b0d10; }
+.amb-strip-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.amb-strip-link {
+  padding: 6px 12px; border-radius: 999px; cursor: pointer; border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .06); color: #fff; font: 700 11.5px/1 var(--mineradio-ui-font);
+}
+.amb-strip-link:hover { background: rgba(255, 255, 255, .13); }
+.amb-pl-section { margin-top: 14px; }
+.amb-pl-card { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.amb-pl-art { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 8px; overflow: hidden; background: rgba(250, 35, 59, .14); }
+.amb-pl-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.amb-pl-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.amb-pl-copy .pl-name { display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.amb-pl-empty { padding: 10px 4px; color: rgba(238, 241, 243, .56); font-size: 12px; }
+.amb-back {
+  border: 0; background: transparent; color: rgba(238, 241, 243, .72); cursor: pointer;
+  font: 600 13px/1 var(--mineradio-ui-font); padding: 6px 0;
+}
+.amb-back:hover { color: #fff; }
+.amb-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 6px 26px 30px; }
+.amb-title { margin: 6px 0 18px; font: 800 30px/1.1 var(--mineradio-ui-font); letter-spacing: -.01em; }
+.amb-section { margin: 0 0 26px; content-visibility: auto; contain-intrinsic-size: auto 260px; }
+.amb-section-title { margin: 0 0 12px; font: 700 18px/1.2 var(--mineradio-ui-font); }
+.amb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 18px 16px; }
+.amb-tile {
+  display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 0; border: 0;
+  background: transparent; color: #fff; text-align: left; cursor: pointer;
+}
+.amb-art {
+  position: relative; display: block; width: 100%; aspect-ratio: 1; margin-bottom: 6px; overflow: hidden;
+  border-radius: 14px; background: rgba(255, 255, 255, .06);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .32);
+  transition: transform .22s cubic-bezier(.2, .8, .2, 1), box-shadow .22s ease;
+}
+.amb-artist .amb-art { border-radius: 50%; }
+.amb-art img, .amb-hero-art img, .amb-song-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.amb-art-empty {
+  display: grid; place-items: center;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--home-accent, #7fe3c8) 34%, #1b2030), #0b0d12);
+}
+.amb-art-empty span { font: 800 34px/1 var(--mineradio-ui-font); color: rgba(255, 255, 255, .82); }
+.amb-tile:hover .amb-art { transform: translateY(-2px) scale(1.015); box-shadow: 0 16px 40px rgba(0, 0, 0, .42); }
+.amb-tile-play {
+  position: absolute; right: 10px; bottom: 10px; display: grid; place-items: center;
+  width: 34px; height: 34px; border-radius: 50%; background: rgba(0, 0, 0, .55); color: #fff;
+  backdrop-filter: blur(10px); opacity: .92;
+}
+.amb-tile-play svg { width: 16px; height: 16px; margin-left: 2px; }
+.amb-tile-title { font: 600 13px/1.25 var(--mineradio-ui-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.amb-tile-sub { font: 500 12px/1.25 var(--mineradio-ui-font); color: rgba(238, 241, 243, .58); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.amb-songs { display: flex; flex-direction: column; }
+.amb-song {
+  display: grid; grid-template-columns: 28px 40px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  width: 100%; padding: 7px 10px; border: 0; border-radius: 10px; background: transparent;
+  color: #fff; text-align: left; cursor: pointer;
+}
+.amb-song:nth-child(odd) { background: rgba(255, 255, 255, .025); }
+.amb-song:hover { background: rgba(255, 255, 255, .08); }
+.amb-song-index { font: 600 12px/1 var(--mineradio-ui-font); color: rgba(238, 241, 243, .46); text-align: right; font-variant-numeric: tabular-nums; }
+.amb-song-art { width: 40px; height: 40px; border-radius: 7px; overflow: hidden; background: rgba(255, 255, 255, .07); }
+.amb-song-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.amb-song-copy strong { font: 600 13.5px/1.2 var(--mineradio-ui-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.amb-song-copy small { font: 500 12px/1.2 var(--mineradio-ui-font); color: rgba(238, 241, 243, .56); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.amb-song-time { font: 500 12px/1 var(--mineradio-ui-font); color: rgba(238, 241, 243, .5); font-variant-numeric: tabular-nums; }
+.amb-unplayable { opacity: .45; }
+.amb-hero { display: flex; align-items: flex-end; gap: 24px; margin: 8px 0 24px; }
+.amb-hero-art { flex: 0 0 auto; width: 188px; height: 188px; border-radius: 16px; overflow: hidden; background: rgba(255, 255, 255, .06); box-shadow: 0 18px 50px rgba(0, 0, 0, .45); }
+.amb-hero-art.amb-round { border-radius: 50%; }
+.amb-hero-art.amb-art-empty span { font-size: 64px; }
+.amb-hero-copy { min-width: 0; }
+.amb-kicker { font: 700 11px/1 var(--mineradio-ui-font); letter-spacing: .12em; text-transform: uppercase; color: var(--home-accent, #7fe3c8); margin-bottom: 8px; }
+.amb-hero-title { margin: 0 0 6px; font: 800 30px/1.1 var(--mineradio-ui-font); letter-spacing: -.01em; }
+.amb-hero-sub { font: 500 15px/1.3 var(--mineradio-ui-font); color: rgba(238, 241, 243, .66); }
+.amb-actions { display: flex; gap: 10px; margin: 16px 0 4px; }
+.amb-btn {
+  padding: 9px 18px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .07); color: #fff; font: 700 13px/1 var(--mineradio-ui-font); cursor: pointer;
+}
+.amb-btn:hover { background: rgba(255, 255, 255, .13); }
+.amb-btn-primary { background: var(--home-accent, #7fe3c8); border-color: transparent; color: #071311; }
+.amb-btn-primary:hover { filter: brightness(1.08); background: var(--home-accent, #7fe3c8); }
+.amb-more { display: block; margin: 16px auto 0; }
+.amb-empty { color: rgba(238, 241, 243, .6); font: 500 14px/1.5 var(--mineradio-ui-font); margin: 10px 0; }
+.amb-error { color: #f3c97a; }
+.amb-loading { color: rgba(238, 241, 243, .6); font: 600 13px/1 var(--mineradio-ui-font); padding: 18px 0; }
+.amb-row {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 156px; gap: 16px;
+  overflow-x: auto; overflow-y: hidden; padding: 2px 2px 12px; margin: 0 -2px;
+  scroll-snap-type: x proximity; scrollbar-width: thin;
+}
+.amb-row > .amb-tile { scroll-snap-align: start; }
+.amb-row::-webkit-scrollbar { height: 6px; }
+.amb-row::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .16); border-radius: 3px; }
+
+/* Home: the left card ends where the right column ends, instead of running to the bottom. */
+@media (min-width: 761px) {
+  #empty-home .empty-home-shell {
+    height: auto; max-height: 100%; min-height: 0;
+    grid-template-rows: auto auto; align-content: start; overflow-y: auto;
+  }
+  #empty-home .home-hero .daily-review-card { min-height: min-content; }
+}
+
+/* Artists at the top of Apple Music search results */
+.mineradio-search-artists { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: none; }
+.mineradio-search-artists::-webkit-scrollbar { display: none; }
+.mineradio-search-artist {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 10px; max-width: 260px;
+  padding: 6px 14px 6px 6px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .06); color: #fff; text-align: left;
+}
+.mineradio-search-artist:hover { background: rgba(255, 255, 255, .12); }
+.mineradio-search-artist-art {
+  flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; overflow: hidden;
+  display: grid; place-items: center; background: rgba(250, 35, 59, .18); font: 800 15px/1 var(--mineradio-ui-font);
+}
+.mineradio-search-artist-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mineradio-search-artist-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mineradio-search-artist-copy strong { font: 700 13px/1.2 var(--mineradio-ui-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mineradio-search-artist-copy small { font: 500 11px/1.2 var(--mineradio-ui-font); color: rgba(238, 241, 243, .58); white-space: nowrap; }
+
+/* The Mac app gets Apple Music lyrics natively; the Chrome LRCLIB switch would not reach lrclib.net here. */
+#lyric-online-row { display: none !important; }
+
+/* Qishui Music window (Daily Music for Mac). Same frame as the Apple Music window, teal accent. */
+.qs-panel { width: min(780px, calc(100vw - 32px)); background: linear-gradient(160deg, rgba(18, 40, 42, .96), rgba(14, 15, 19, .97) 48%); }
+.qs-logo {
+  width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+  background: linear-gradient(145deg, #2fe0cf, #138a8f); color: #062a2a; font: 800 14px/1 var(--mineradio-ui-font);
+  box-shadow: 0 8px 22px rgba(35, 214, 199, .28);
+}
+.qs-title { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.qs-title h2 { margin: 0; font-size: 22px; font-weight: 700; }
+.qs-status { padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .14); font-size: 12px; font-weight: 700; color: rgba(238, 241, 243, .72); white-space: nowrap; }
+.qs-status[data-tone="ok"] { border-color: rgba(35, 214, 199, .5); color: #9cf2e8; }
+.qs-status[data-tone="warn"] { border-color: rgba(226, 188, 121, .5); color: #f0cd8b; }
+.qs-status[data-tone="demo"] { border-color: rgba(167, 139, 250, .55); color: #cdbdff; }
+.qs-banner {
+  display: flex; align-items: center; gap: 10px; padding: 10px 26px; font-size: 12.5px;
+  background: rgba(139, 92, 246, .16); border-bottom: 1px solid rgba(167, 139, 250, .25); color: #e3dbff;
+}
+.qs-banner[hidden] { display: none; }
+.qs-banner strong { padding: 2px 8px; border-radius: 6px; background: rgba(167, 139, 250, .3); font-size: 11px; letter-spacing: .04em; }
+.qs-banner span { flex: 1; }
+.qs-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 18px 20px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, .08); background: rgba(255, 255, 255, .03); }
+.qs-card h3 { margin: 0; font-size: 16px; }
+.qs-card-demo { border-color: rgba(167, 139, 250, .28); background: rgba(139, 92, 246, .06); }
+.qs-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: .12em; color: rgba(156, 242, 232, .8); }
+.qs-eyebrow.demo { color: #cdbdff; }
+.qs-note { margin: 0; font-size: 13px; line-height: 1.6; color: rgba(238, 241, 243, .72); }
+.qs-note.warn { color: #f0cd8b; }
+.qs-primary, .qs-secondary { height: 38px; padding: 0 18px; border-radius: 12px; font: 600 13px/1 var(--mineradio-ui-font); cursor: pointer; }
+.qs-primary { border: 1px solid rgba(35, 214, 199, .6); background: linear-gradient(145deg, rgba(47, 224, 207, .85), rgba(19, 138, 143, .9)); color: #04211f; }
+.qs-secondary { border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .05); color: #eef1f3; }
+.qs-primary.small, .qs-secondary.small { height: 32px; padding: 0 12px; font-size: 12px; }
+.qs-primary:disabled, .qs-secondary:disabled { opacity: .42; cursor: default; }
+.qs-link { padding: 0; border: 0; background: none; color: rgba(238, 241, 243, .62); font: 500 12px/1.4 var(--mineradio-ui-font); text-decoration: underline; cursor: pointer; }
+.qs-link:hover { color: #fff; }
+.qs-login { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: start; }
+.qs-qr { position: relative; width: 220px; height: 220px; border-radius: 20px; background: #f4f7f6; display: grid; place-items: center; overflow: hidden; }
+.qs-qr img { width: 196px; height: 196px; image-rendering: pixelated; }
+.qs-qr-pattern { width: 176px; height: 176px; fill: rgba(20, 60, 64, .78); }
+.qs-qr-watermark {
+  position: absolute; padding: 6px 14px; border-radius: 10px; transform: rotate(-12deg);
+  background: rgba(124, 58, 237, .92); color: #fff; font: 800 22px/1 var(--mineradio-ui-font); letter-spacing: .08em;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
+}
+.qs-qr-wait { color: #345; font-size: 13px; }
+.qs-qr-veil { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(8, 12, 14, .82); color: #fff; text-align: center; }
+.qs-qr-veil.soft { background: rgba(8, 40, 40, .78); }
+.qs-qr-veil strong { font-size: 16px; }
+.qs-qr-veil span { font-size: 12px; color: rgba(238, 241, 243, .75); }
+.qs-login-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.qs-login-side h3 { margin: 0; font-size: 17px; }
+.qs-countdown { margin: 0; font-size: 12px; color: rgba(238, 241, 243, .5); font-variant-numeric: tabular-nums; min-height: 1em; }
+.qs-steps { margin: 4px 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; counter-reset: qs; }
+.qs-steps li { position: relative; padding-left: 28px; font-size: 13px; color: rgba(238, 241, 243, .45); counter-increment: qs; }
+.qs-steps li::before { content: counter(qs); position: absolute; left: 0; top: -1px; width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; border: 1px solid rgba(255, 255, 255, .2); }
+.qs-steps li.done { color: rgba(156, 242, 232, .85); }
+.qs-steps li.done::before { content: "✓"; background: rgba(35, 214, 199, .25); border-color: rgba(35, 214, 199, .6); }
+.qs-steps li.current { color: #fff; font-weight: 700; }
+.qs-steps li.current::before { border-color: #2fe0cf; box-shadow: 0 0 0 3px rgba(47, 224, 207, .18); }
+.qs-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+.qs-fineprint { margin: 0; font-size: 11.5px; color: rgba(205, 189, 255, .8); }
+.qs-profile { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; background: rgba(255, 255, 255, .035); border: 1px solid rgba(255, 255, 255, .07); }
+.qs-avatar { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(145deg, #a78bfa, #23d6c7); color: #fff; font-size: 20px; font-weight: 800; }
+.qs-profile-copy { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.qs-profile-copy strong { font-size: 16px; display: flex; align-items: center; gap: 8px; }
+.qs-profile-copy small { font-size: 12px; color: rgba(238, 241, 243, .56); }
+.qs-demo-tag { margin-left: 6px; padding: 1px 6px; border-radius: 5px; background: rgba(167, 139, 250, .28); color: #ddd2ff; font: 700 10px/1.5 var(--mineradio-ui-font); font-style: normal; letter-spacing: .04em; vertical-align: middle; }
+.qs-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.qs-tab { height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .1); background: rgba(255, 255, 255, .04); color: rgba(238, 241, 243, .72); font: 600 12.5px/1 var(--mineradio-ui-font); cursor: pointer; }
+.qs-tab.active { background: rgba(35, 214, 199, .18); border-color: rgba(35, 214, 199, .5); color: #fff; }
+.qs-library { display: flex; flex-direction: column; gap: 10px; min-height: 240px; }
+.qs-list { display: flex; flex-direction: column; gap: 2px; }
+.qs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.qs-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 32px; align-items: center; gap: 12px; padding: 7px 10px; border-radius: 12px; }
+.qs-row:hover { background: rgba(255, 255, 255, .05); }
+.qs-art { width: 44px; height: 44px; border-radius: 9px; display: grid; place-items: center; background: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .85); font-size: 17px; overflow: hidden; }
+.qs-art img { width: 100%; height: 100%; object-fit: cover; }
+.qs-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.qs-copy strong, .qs-copy small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qs-copy strong { font-size: 14px; font-weight: 600; }
+.qs-copy small { font-size: 12px; color: rgba(238, 241, 243, .56); }
+.qs-time { font-size: 12px; color: rgba(238, 241, 243, .5); font-variant-numeric: tabular-nums; }
+.qs-play { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .05); color: rgba(255, 255, 255, .8); font-size: 11px; cursor: pointer; }
+.qs-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .07); background: rgba(255, 255, 255, .03); color: inherit; text-align: left; cursor: pointer; font-family: var(--mineradio-ui-font); }
+.qs-tile:hover { background: rgba(255, 255, 255, .06); }
+.qs-tile .qs-art { width: 100%; height: auto; aspect-ratio: 1; border-radius: 10px; font-size: 30px; }
+.qs-tile strong { font-size: 13px; }
+.qs-tile small { font-size: 11.5px; color: rgba(238, 241, 243, .55); }
+.qs-tile .qs-demo-tag { margin-left: 0; }
+.qs-listhead { display: flex; align-items: center; gap: 12px; }
+.qs-search { height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .06); color: #fff; font: 500 14px/1 var(--mineradio-ui-font); outline: none; }
+.qs-search:focus { border-color: rgba(35, 214, 199, .55); }
+.qs-empty { margin: 18px 0; text-align: center; color: rgba(238, 241, 243, .55); font-size: 13px; }
+@media (max-width: 640px) {
+  .qs-login { grid-template-columns: 1fr; justify-items: center; }
+  .qs-banner { flex-wrap: wrap; }
+}
+/* Qishui card in the Account list. */
+.provider-logo.qishui { background: linear-gradient(145deg, #2fe0cf, #138a8f) !important; color: #062a2a !important; }
+
+/* Chrome: Apple's player frame. Out of sight while it plays, over the panel while signing in. */
+#dm-apple-music-frame { position: fixed; left: -400px; top: 0; width: 320px; height: 120px; border: 0; opacity: 0; pointer-events: none; color-scheme: dark; }
+#dm-apple-music-frame.is-shown { z-index: 2147483647; opacity: 1; pointer-events: auto; }
+.am-signin-slot { align-self: stretch; width: 100%; height: 92px; margin-top: 6px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+
+/* Local-only visual media: keep Apple Music in a conventional playback view. */
+html.dm-apple-playback #canvas-container,
+html.dm-apple-playback #dm-tree-layer,
+html.dm-apple-playback #pulse-grid-layer,
+html.dm-apple-playback #custom-bg,
+html.dm-apple-playback #wallpaper-engine-layer,
+html.dm-apple-playback #wallpaper-engine-glass-sampler,
+html.dm-apple-playback #album-bg,
+html.dm-apple-playback #album-bg-next,
+html.dm-apple-playback #idle-guide-canvas,
+html.dm-apple-playback #stage-lyrics,
+html.dm-apple-playback #hand-canvas,
+html.dm-apple-playback #fx-panel,
+html.dm-apple-playback #fx-fab,
+html.dm-apple-playback #fx-fab-hide-btn,
+html.dm-apple-playback #lyric-timing-control,
+html.dm-apple-playback #visual-guide-btn,
+html.dm-apple-playback #diy-mode-btn,
+html.dm-apple-playback #fullscreen-diy-zone,
+html.dm-apple-playback #cuefield-automix-btn,
+html.dm-apple-playback #quality-control,
+html.dm-apple-playback #volume-control,
+html.dm-apple-playback #visual-guide {
+  display: none !important;
+}
+#dm-apple-playback-notice {
+  position: fixed; bottom: 105px; left: 50%; transform: translateX(-50%);
+  max-width: 80vw; padding: 8px 14px; border-radius: 8px;
+  background: #17191f; color: #e6e8ec; text-align: center;
+  font: 12px/1.4 system-ui, sans-serif; z-index: 15; pointer-events: none;
+}
+#dm-apple-playback-notice[hidden] { display: none !important; }

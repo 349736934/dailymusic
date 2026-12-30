@@ -1,0 +1,136 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+
+const appRoot = path.resolve(__dirname, '..');
+const extensionRoot = path.join(appRoot, 'chrome-extension');
+
+function read(relativePath) {
+  return fs.readFileSync(path.join(appRoot, relativePath), 'utf8');
+}
+
+function readJson(relativePath) {
+  return JSON.parse(read(relativePath));
+}
+
+function sha256(filePath) {
+  return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
+}
+
+test('pins the browser transcription runtime to an exact package version', () => {
+  const pkg = readJson('package.json');
+  assert.equal(pkg.dependencies['@huggingface/transformers'], '4.2.0');
+});
+
+test('the caption worker configures a strictly extension-local multilingual pipeline', () => {
+  const worker = read('chrome-extension-src/captions/worker-entry.js');
+  assert.match(worker, /env\.allowRemoteModels\s*=\s*false/);
+  assert.match(worker, /env\.allowLocalModels\s*=\s*true/);
+  assert.match(worker, /automatic-speech-recognition/);
+  assert.match(worker, /return_timestamps:\s*true/);
+  assert.match(worker, /detectSupportedWhisperLanguage/);
+  assert.match(worker, /language:\s*detectedLanguage/);
+  assert.doesNotMatch(worker, /https?:\/\//);
+});
+
+test('the model manifest pins immutable files for WebGPU and WASM with checksums', () => {
+  const manifest = readJson('chrome-extension-src/captions/model-manifest.json');
+  assert.equal(manifest.modelId, 'onnx-community/whisper-tiny');
+  assert.match(manifest.revision, /^[a-f0-9]{40}$/);
+  assert.equal(manifest.modelVersion, `onnx-community/whisper-tiny@${manifest.revision}`);
+  assert.equal(manifest.languages.includes('en'), true);
+  assert.equal(manifest.languages.includes('zh'), true);
+
+  const paths = new Set(manifest.files.map((item) => item.path));
+  for (const required of [
+    'config.json',
+    'generation_config.json',
+    'preprocessor_config.json',
+    'tokenizer.json',
+    'tokenizer_config.json',
+    'vocab.json',
+    'merges.txt',
+    'normalizer.json',
+    'added_tokens.json',
+    'special_tokens_map.json',
+    'onnx/encoder_model_fp16.onnx',
+    'onnx/decoder_model_merged_fp16.onnx',
+    'onnx/encoder_model_quantized.onnx',
+    'onnx/decoder_model_merged_quantized.onnx',
+  ]) {
+    assert.equal(paths.has(required), true, `missing ${required}`);
+  }
+
+  for (const item of manifest.files) {
+    assert.match(item.sha256, /^[a-f0-9]{64}$/, `${item.path} needs a SHA-256`);
+    assert.equal(Number.isSafeInteger(item.bytes) && item.bytes > 0, true, `${item.path} needs a byte count`);
+  }
+});
+
+test('every pinned model file is present and matches its declared bytes and SHA-256', () => {
+  const manifest = readJson('chrome-extension-src/captions/model-manifest.json');
+  const modelRoot = path.join(appRoot, 'chrome-extension-src/captions/model');
+  for (const item of manifest.files) {
+    const filePath = path.join(modelRoot, item.path);
+    assert.equal(fs.statSync(filePath).size, item.bytes, `${item.path} byte count`);
+    assert.equal(sha256(filePath), item.sha256, `${item.path} checksum`);
+  }
+});
+
+test('bundled caption dependencies include redistribution notices', () => {
+  const notices = read('chrome-extension-src/captions/THIRD_PARTY_NOTICES.md');
+  assert.match(notices, /Transformers\.js/i);
+  assert.match(notices, /ONNX Runtime Web/i);
+  assert.match(notices, /Whisper/i);
+  assert.match(notices, /MIT License/i);
+});
+
+test('the generated extension contains only checksum-verified local caption assets', () => {
+  const manifest = readJson('chrome-extension-src/captions/model-manifest.json');
+  const generatedManifest = JSON.parse(fs.readFileSync(path.join(extensionRoot, 'manifest.json'), 'utf8'));
+  assert.equal(generatedManifest.version, '1.6.2');
+  assert.equal(generatedManifest.content_security_policy.extension_pages, "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; frame-src 'self' https://349736934.github.io");
+  assert.deepEqual(generatedManifest.permissions, ['identity']);
+  assert.equal(generatedManifest.host_permissions, undefined);
+  assert.equal(generatedManifest.optional_host_permissions, undefined);
+
+  for (const relativePath of [
+    'caption-worker.js',
+    'local-caption-core.js',
+    'local-caption-engine.js',
+    'caption-assets/model-manifest.json',
+    'caption-assets/THIRD_PARTY_NOTICES.md',
+    'caption-assets/wasm/ort-wasm-simd-threaded.asyncify.mjs',
+    'caption-assets/wasm/ort-wasm-simd-threaded.asyncify.wasm',
+  ]) {
+    assert.equal(fs.existsSync(path.join(extensionRoot, relativePath)), true, `missing ${relativePath}`);
+  }
+
+  const generatedModelRoot = path.join(extensionRoot, 'caption-assets/model', manifest.modelId);
+  for (const item of manifest.files) {
+    const filePath = path.join(generatedModelRoot, item.path);
+    assert.equal(fs.statSync(filePath).size, item.bytes, `${item.path} generated byte count`);
+    assert.equal(sha256(filePath), item.sha256, `${item.path} generated checksum`);
+  }
+
+  const wasmSource = path.join(appRoot, 'node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.wasm');
+  const wasmGenerated = path.join(extensionRoot, 'caption-assets/wasm/ort-wasm-simd-threaded.asyncify.wasm');
+  assert.equal(sha256(wasmGenerated), sha256(wasmSource));
+  const wasmLoader = fs.readFileSync(path.join(extensionRoot, 'caption-assets/wasm/ort-wasm-simd-threaded.asyncify.mjs'), 'utf8');
+  assert.doesNotMatch(wasmLoader, /\bnew\s+Function\s*\(/);
+  assert.doesNotMatch(wasmLoader, /\beval\s*\(/);
+
+  const html = fs.readFileSync(path.join(extensionRoot, 'app/index.html'), 'utf8');
+  const coreIndex = html.indexOf('../local-caption-core.js');
+  const engineIndex = html.indexOf('../local-caption-engine.js');
+  const adapterIndex = html.indexOf('../extension-local.js');
+  assert.equal(coreIndex >= 0 && coreIndex < engineIndex && engineIndex < adapterIndex, true, 'caption scripts must load before the Chrome adapter');
+
+  const worker = fs.readFileSync(path.join(extensionRoot, 'caption-worker.js'), 'utf8');
+  assert.match(worker, /allowRemoteModels\s*=\s*false/);
+  assert.match(worker, /allowLocalModels\s*=\s*true/);
+});

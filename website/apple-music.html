@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Daily Music · Apple Music player</title>
+<style>
+:root{color-scheme:dark}
+html,body{margin:0;height:100%;background:transparent;color:#eef0f3;font:14px/1.5 "PingFang SC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#signin{height:100%;display:grid;place-items:center;align-content:center;gap:8px;text-align:center}
+#signin[hidden],#about[hidden]{display:none}
+button{min-width:240px;padding:12px 20px;border:0;border-radius:12px;background:linear-gradient(180deg,#fb5c74,#fa233b);color:#fff;font:600 14px/1 inherit;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#note{min-height:1.5em;margin:0;font-size:12px;color:#aab1bb}
+#about{max-width:520px;margin:18vh auto 0;padding:0 24px}
+#about h1{font-size:24px;margin:0 0 8px}#about p{color:#aab1bb}#about a{color:#fff}
+body.page{background:#0b0d11}
+</style>
+</head>
+<body>
+<section id="signin" hidden><button id="go" type="button"></button><p id="note" role="status"></p></section>
+<section id="about" hidden>
+<h1>Apple Music in Daily Music</h1>
+<p>Daily Music for Chrome and the web version use this page to play Apple Music through Apple's own web player (MusicKit). It does nothing when opened on its own.</p>
+<p>Your Apple Account sign-in happens on Apple's site. Daily Music never sees your password, and this page has no analytics or ads.</p>
+<p><a href="./">Daily Music</a></p>
+</section>
+<script src="apple-music-token.js"></script>
+<script src="apple-music.js"></script>
+</body>
+</html>

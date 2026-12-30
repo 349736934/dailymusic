@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Apple Music token maker</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0d11;color:#eef0f3;font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+main{width:min(520px,calc(100vw - 40px));padding:28px;border:1px solid #ffffff24;border-radius:22px;background:#15181e}
+h1{margin:0 0 6px;font-size:22px}p{margin:0 0 18px;color:#aab1bb}label{display:block;margin:0 0 14px;font-weight:600}
+input{display:block;box-sizing:border-box;width:100%;margin-top:6px;padding:11px 12px;border:1px solid #ffffff2e;border-radius:11px;background:#0b0d11;color:inherit;font:inherit}
+button{width:100%;padding:12px;border:0;border-radius:12px;background:#fff;color:#111;font:600 15px/1 inherit;cursor:pointer}
+#out{margin:16px 0 0;min-height:1.5em;color:#eef0f3}
+</style>
+<main>
+<h1>Apple Music token maker</h1>
+<p>Turns your Apple key into a web token on this Mac. This page has no internet access: your key is read here and goes nowhere.</p>
+<label>Key file (.p8)<input id="file" type="file" accept=".p8"></label>
+<label>Key ID (10 characters)<input id="kid" maxlength="10" autocomplete="off" spellcheck="false" placeholder="From the key's page"></label>
+<label>Team ID<input id="team" maxlength="10" autocomplete="off" spellcheck="false" placeholder="From your Apple Developer account"></label>
+<button id="go" type="button">Make token</button>
+<p id="out" role="status"></p>
+</main>
+<script>
+'use strict';
+var ORIGIN = 'https://349736934.github.io', DAYS = 180;
+var $ = function (id) { return document.getElementById(id); };
+var b64 = function (bytes) { return btoa(String.fromCharCode.apply(null, new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+var say = function (text) { $('out').textContent = text; };
+$('file').addEventListener('change', function () {
+  var m = /AuthKey_([A-Z0-9]{10})/.exec(($('file').files[0] || {}).name || ''); if (m) $('kid').value = m[1];
+});
+$('go').addEventListener('click', async function () {
+  try {
+    var file = $('file').files[0], kid = $('kid').value.trim().toUpperCase(), team = $('team').value.trim().toUpperCase();
+    if (!file) return say('Choose the .p8 file first.');
+    if (!/^[A-Z0-9]{10}$/.test(kid) || !/^[A-Z0-9]{10}$/.test(team)) return say('The Key ID and Team ID are 10 letters and numbers each.');
+    var body = (await file.text()).replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
+    var key = await crypto.subtle.importKey('pkcs8', Uint8Array.from(atob(body), function (c) { return c.charCodeAt(0); }), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+    var now = Math.floor(Date.now() / 1000), exp = now + DAYS * 86400, enc = new TextEncoder();
+    var head = b64(enc.encode(JSON.stringify({ alg: 'ES256', kid: kid, typ: 'JWT' })));
+    // "origin" makes Apple accept the token only from the Daily Music website.
+    var claims = b64(enc.encode(JSON.stringify({ iss: team, iat: now, exp: exp, origin: [ORIGIN] })));
+    var sign = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc.encode(head + '.' + claims));
+    var text = '// Apple Music web token for Daily Music. Public by design; only works on ' + ORIGIN + '.\n// Expires ' + new Date(exp * 1000).toISOString().slice(0, 10) + '.\nwindow.DAILY_MUSIC_APPLE_TOKEN = \'' + head + '.' + claims + '.' + b64(sign) + '\';\n';
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/javascript' })); a.download = 'apple-music-token.js'; a.click();
+    say('Done. "apple-music-token.js" is in your Downloads folder. It lasts until ' + new Date(exp * 1000).toLocaleDateString() + '. Attach that file in the chat, not the .p8.');
+  } catch (e) { say('That file could not be read as an Apple key. Check that it is the .p8 you downloaded.'); }
+});
+</script></html>

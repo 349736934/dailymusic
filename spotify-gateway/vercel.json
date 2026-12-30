@@ -1,0 +1,24 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "public",
+  "functions": {
+    "api/gateway.js": {
+      "includeFiles": "node_modules/**",
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/health",
+      "destination": "/api/gateway?path=/health"
+    },
+    {
+      "source": "/api/health",
+      "destination": "/api/gateway?path=/api/health"
+    },
+    {
+      "source": "/api/spotify/:path*",
+      "destination": "/api/gateway?path=/api/spotify/:path*"
+    }
+  ]
+}

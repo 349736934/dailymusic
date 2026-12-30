@@ -1,0 +1,17 @@
+{
+  "extensionName": {
+    "message": "Daily Music：音乐可视化播放器与歌词"
+  },
+  "extensionShortName": {
+    "message": "Daily Music"
+  },
+  "extensionDescription": {
+    "message": "播放本地音乐，享受 3D 动态画面、歌词与字幕。可选择连接 Apple Music 播放音乐，以及使用 Google 云端硬盘备份。"
+  },
+  "actionTitle": {
+    "message": "打开 Daily Music"
+  },
+  "commandDescription": {
+    "message": "打开 Daily Music"
+  }
+}

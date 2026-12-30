@@ -1,0 +1,158 @@
+--- a/caption-worker.js
++++ b/caption-worker.js
+@@ -722,14 +722,9 @@
+     } catch {
+       return;
+     }
+-  }, nn = (t, e) => `${e ?? "./"}${t}`, dr = async (t) => {
+-    let r = await (await fetch(t, { credentials: "same-origin" })).blob();
+-    return URL.createObjectURL(r);
+-  }, on = async (t) => (await import(
+-    /*webpackIgnore:true*/
+-    /*@vite-ignore*/
+-    t
+-  )).default, ur = (ir(), ot(ar)).default, pr = async () => {
++  }, nn = (t, e) => `${e ?? "./"}${t}`, dr = async () => {
++    throw new Error("Only the packaged ONNX Runtime can be used.");
++  }, on = async () => (await import("./caption-assets/wasm/ort-wasm-simd-threaded.asyncify.mjs")).default, ur = (ir(), ot(ar)).default, pr = async () => {
+     if (!G) throw new Error("Failed to load proxy worker: cannot determine the script source URL.");
+     if (pt(G)) return [void 0, ur()];
+     let t = await dr(G);
+@@ -741,8 +736,7 @@
+     else throw new Error("cannot determine the script source URL.");
+     if (n) return [void 0, fr];
+     {
+-      let s = "ort-wasm-simd-threaded.asyncify.mjs", a = t ?? rn(s, e), i = r && a && !pt(a, e), u = i ? await dr(a) : a ?? nn(s, e);
+-      return [i ? u : void 0, await on(u)];
++      return [void 0, await on()];
+     }
+   };
+ });
+@@ -3075,8 +3069,8 @@
+     env2.backends.onnx?.setLogLevel?.(level);
+   },
+   /////////////////// Model settings ///////////////////
+-  allowRemoteModels: true,
+-  remoteHost: "https://huggingface.co/",
++  allowRemoteModels: false,
++  remoteHost: "",
+   remotePathTemplate: "{model}/resolve/{revision}/",
+   allowLocalModels: !(IS_BROWSER_ENV || IS_WEBWORKER_ENV || IS_DENO_WEB_RUNTIME),
+   // Default to true for non-web environments, false for web environments
+@@ -10464,32 +10458,6 @@
+   }
+   return response;
+ }
+-async function loadWasmBinary(wasmURL) {
+-  const response = await loadAndCacheFile(wasmURL);
+-  if (!response || typeof response === "string") return null;
+-  try {
+-    return await response.arrayBuffer();
+-  } catch (error) {
+-    logger.warn("Failed to read WASM binary:", error);
+-    return null;
+-  }
+-}
+-async function loadWasmFactory(libURL) {
+-  if (apis.IS_SERVICE_WORKER_ENV || apis.IS_CHROME_AVAILABLE) {
+-    return libURL;
+-  }
+-  const response = await loadAndCacheFile(libURL);
+-  if (!response || typeof response === "string") return null;
+-  try {
+-    let code = await response.text();
+-    code = code.replaceAll("globalThis.process?.versions?.node", "false");
+-    const blob = new Blob([code], { type: "text/javascript" });
+-    return URL.createObjectURL(blob);
+-  } catch (error) {
+-    logger.warn("Failed to read WASM factory:", error);
+-    return null;
+-  }
+-}
+ var DEVICE_TO_EXECUTION_PROVIDER_MAPPING = Object.freeze({
+   auto: null,
+   // Auto-detect based on device and environment
+@@ -10588,55 +10556,6 @@
+ var webInitChain = Promise.resolve();
+ var wasmLoadPromise = null;
+ async function ensureWasmLoaded() {
+-  if (wasmLoadPromise) {
+-    return wasmLoadPromise;
+-  }
+-  const shouldUseWasmCache = env2.useWasmCache && typeof ONNX_ENV?.wasm?.wasmPaths === "object" && ONNX_ENV?.wasm?.wasmPaths?.wasm && ONNX_ENV?.wasm?.wasmPaths?.mjs;
+-  if (!shouldUseWasmCache) {
+-    if (apis.IS_DENO_WEB_RUNTIME) {
+-      throw new Error(
+-        "env.useWasmCache=false is not supported in Deno's web runtime. Remove the useWasmCache override."
+-      );
+-    }
+-    wasmLoadPromise = Promise.resolve();
+-    return wasmLoadPromise;
+-  }
+-  wasmLoadPromise = (async () => {
+-    const urls = (
+-      /** @type {{ wasm: string, mjs: string }} */
+-      ONNX_ENV.wasm.wasmPaths
+-    );
+-    let wasmBinaryLoaded = false;
+-    await Promise.all([
+-      // Load and cache the WASM binary
+-      urls.wasm && !isBlobURL(urls.wasm) ? (async () => {
+-        try {
+-          const wasmBinary = await loadWasmBinary(toAbsoluteURL(urls.wasm));
+-          if (wasmBinary) {
+-            ONNX_ENV.wasm.wasmBinary = wasmBinary;
+-            wasmBinaryLoaded = true;
+-          }
+-        } catch (err) {
+-          logger.warn("Failed to pre-load WASM binary:", err);
+-        }
+-      })() : Promise.resolve(),
+-      // Load and cache the WASM factory as a blob URL
+-      urls.mjs && !isBlobURL(urls.mjs) ? (async () => {
+-        try {
+-          const wasmFactoryBlob = await loadWasmFactory(toAbsoluteURL(urls.mjs));
+-          if (wasmFactoryBlob) {
+-            ONNX_ENV.wasm.wasmPaths.mjs = wasmFactoryBlob;
+-          }
+-        } catch (err) {
+-          logger.warn("Failed to pre-load WASM factory:", err);
+-        }
+-      })() : Promise.resolve()
+-    ]);
+-    if (!wasmBinaryLoaded) {
+-      ONNX_ENV.wasm.wasmPaths.mjs = urls.mjs;
+-    }
+-  })();
+-  return wasmLoadPromise;
+ }
+ async function createInferenceSession(buffer_or_path, session_options, session_config) {
+   await ensureWasmLoaded();
+@@ -10668,19 +10587,6 @@
+     ONNX_ENV.logLevel = ONNX_LOG_LEVEL_NAMES[severityLevel];
+   };
+   if (ONNX_ENV.wasm) {
+-    if (
+-      // @ts-ignore Cannot find name 'ServiceWorkerGlobalScope'.ts(2304)
+-      !(typeof ServiceWorkerGlobalScope !== "undefined" && self instanceof ServiceWorkerGlobalScope) && ONNX_ENV.versions?.web && !ONNX_ENV.wasm.wasmPaths
+-    ) {
+-      const wasmPathPrefix = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ONNX_ENV.versions.web}/dist/`;
+-      ONNX_ENV.wasm.wasmPaths = apis.IS_SAFARI ? {
+-        mjs: `${wasmPathPrefix}ort-wasm-simd-threaded.mjs`,
+-        wasm: `${wasmPathPrefix}ort-wasm-simd-threaded.wasm`
+-      } : {
+-        mjs: `${wasmPathPrefix}ort-wasm-simd-threaded.asyncify.mjs`,
+-        wasm: `${wasmPathPrefix}ort-wasm-simd-threaded.asyncify.wasm`
+-      };
+-    }
+     ONNX_ENV.wasm.proxy = false;
+   }
+   if (ONNX_ENV.webgpu) {
+@@ -31334,6 +31240,7 @@
+ // chrome-extension-src/captions/worker-entry.js
+ env2.allowRemoteModels = false;
+ env2.allowLocalModels = true;
++// The model is in the package, so there is nothing to cache, and its size notice is not useful.
+ env2.useBrowserCache = false;
+ env2.logLevel = LogLevel.ERROR;
+ env2.localModelPath = new URL("./caption-assets/model/", self.location.href).href;

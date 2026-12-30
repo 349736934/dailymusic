@@ -1,0 +1,39 @@
+/* 小彩蛋: 心愿是 · 世界和平 */
+#dm-peace { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 24px;
+  background: rgba(0, 0, 0, .46); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; transition: opacity .22s ease; }
+#dm-peace[hidden] { display: none !important; }
+#dm-peace.show { opacity: 1; }
+.dm-peace-card { position: relative; width: min(340px, 100%); padding: 30px 22px 26px; border-radius: 26px; text-align: center; color: #fff;
+  background: linear-gradient(160deg, rgba(52, 52, 58, .96), rgba(22, 22, 26, .97));
+  border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 30px 80px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .10);
+  transform: translateY(10px) scale(.96); transition: transform .32s cubic-bezier(.16, 1, .3, 1); }
+#dm-peace.show .dm-peace-card { transform: none; }
+.dm-peace-close { position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .06); color: rgba(255, 255, 255, .75); font: 400 18px/1 -apple-system, system-ui, sans-serif; }
+.dm-peace-eyes { display: inline-flex; align-items: center; justify-content: center; gap: 5px; width: 44px; height: 44px; margin-bottom: 14px;
+  border-radius: 50%; background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, .14), rgba(255, 255, 255, .04));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14); }
+.dm-peace-eyes i { display: block; background: #fff; border-radius: 50%; animation: dm-peace-blink 3.6s infinite; }
+.dm-peace-eyes i.big { width: 8px; height: 12px; }
+.dm-peace-eyes i.small { width: 6px; height: 9px; }
+@keyframes dm-peace-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+#dm-peace h1 { margin: 0 0 16px; font: 800 30px/1.2 -apple-system, "PingFang SC", system-ui, sans-serif; letter-spacing: .06em; }
+.dm-peace-rows { display: grid; gap: 8px; }
+.dm-peace-cells { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+/* English: two rows of five letter boxes, WORLD over PEACE. */
+.dm-peace-rows.letters .dm-peace-cells { gap: 7px; padding: 0 6px; }
+.dm-peace-rows.letters .dm-peace-cell { aspect-ratio: .9; border-radius: 10px; font-size: 22px; }
+.dm-peace-cell { display: flex; align-items: center; justify-content: center; aspect-ratio: 1.15; border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .05);
+  font: 700 26px/1 -apple-system, "PingFang SC", system-ui, sans-serif; color: #fff;
+  transition: border-color .25s, background .25s, box-shadow .4s, transform .25s; }
+.dm-peace-cell.typing { border-color: rgba(255, 255, 255, .5); transform: scale(1.06); }
+.dm-peace-cell.filled { animation: dm-peace-pop .32s cubic-bezier(.16, 1, .3, 1); }
+@keyframes dm-peace-pop { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: scale(1); } }
+/* The wish complete: the boxes glow softly. */
+#dm-peace.done .dm-peace-cell { border-color: rgba(255, 214, 140, .55); background: rgba(255, 214, 140, .10);
+  box-shadow: 0 0 22px rgba(255, 200, 120, .28), inset 0 0 12px rgba(255, 220, 160, .12); }
+.dm-peace-line { min-height: 20px; margin: 18px 0 0; font: 500 13.5px/1.5 -apple-system, "PingFang SC", system-ui, sans-serif;
+  color: rgba(255, 236, 205, .86); opacity: 0; transform: translateY(4px); transition: opacity .5s ease, transform .5s ease; }
+#dm-peace.done .dm-peace-line { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .dm-peace-cell, .dm-peace-card, .dm-peace-line { transition: none; animation: none; } }
