@@ -9,7 +9,7 @@
 - Ten visual effects, including Christmas Galaxy, Planet, Tunnel and Vinyl
 - Full-screen synced lyrics that light up word by word
 - Plays MP3, FLAC, WAV, M4A, AAC, OGG and Opus files, and reads LRC lyrics
-- Signs in to Apple Music (web version now, Chrome extension from version 1.6.1). Visuals and lyrics are for your own files
+- Signs in to Apple Music (web version now, Chrome extension from version 1.6.2). Visuals and lyrics are for your own files
 - Google sync in the Chrome extension saves every change to your own Google Drive
 - Works offline as a Chrome extension, or online with nothing to install
 - No ads and no tracking
@@ -24,4 +24,4 @@
 
 Daily Music is a modified version of [MineRadio](https://github.com/XxHuberrr/Mineradio) by XxHuberrr, released under [GPL-3.0](LICENSE). Emily Cover is based on early work with emily, Requiem is by YUI7W, Sonic Topography is by Ajin and Sonic Workshop is by CmzYa. See [the notices](live/NOTICE.txt) for the other open source parts.
 
-This repository holds the website and the web version.
+The `main` branch holds the website and the web version. The complete source of the Chrome extension is on the [`chrome-extension`](https://github.com/349736934/dailymusic/tree/chrome-extension) branch, with a separate branch for each release: [`chrome-v1.6.2`](https://github.com/349736934/dailymusic/tree/chrome-v1.6.2).
