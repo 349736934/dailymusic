@@ -1,0 +1,29 @@
+/* shared look of the copyright, support and privacy pages */
+@font-face{font-family:Onest;src:url(fonts/onest.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:dark;--soft:#c0cfeb;--edge:#a9c8ff33;--accent:#8fc0ff;--in:max(20px,calc(50% - 560px))}
+*{box-sizing:border-box;min-width:0}html{background:#03060f;scroll-padding-top:96px}
+body{margin:0;color:#eef4ff;font:400 17px/1.7 Onest,"PingFang SC","Microsoft YaHei",-apple-system,sans-serif;overflow-x:clip}
+a{color:var(--accent);text-underline-offset:3px}a:focus-visible{outline:3px solid #8fc0ff;outline-offset:4px;border-radius:6px}
+body>header{position:sticky;z-index:2;top:0;display:flex;align-items:center;gap:26px;min-height:68px;padding:8px var(--in);background:#060d20a8;-webkit-backdrop-filter:blur(28px) saturate(1.3);backdrop-filter:blur(28px) saturate(1.3);box-shadow:inset 0 -1px 0 var(--edge)}
+body>header a{color:var(--soft);font-size:16px;text-decoration:none;white-space:nowrap}body>header a:hover,body>header [aria-current]{color:#fff}
+body>header>a:first-child{display:flex;align-items:center;gap:11px;margin-right:auto;color:#fff;font-weight:600;font-size:17px}body>header nav{display:flex;gap:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:24px;background:#eaf2ff;color:#071331!important;font-weight:600;text-decoration:none}.btn:hover{background:#c7ddff}
+.btn.alt{background:#a9c8ff26;color:#fff!important;box-shadow:inset 0 0 0 1px #a9c8ff59}.btn.alt:hover{background:#a9c8ff42}
+.mast{position:relative;padding:clamp(44px,7vw,84px) var(--in) clamp(40px,5vw,64px);isolation:isolate}
+.mast::before{content:"";position:absolute;z-index:-1;inset:-68px 0 -60px;background:linear-gradient(90deg,#03060f 12%,#03060f8f 55%,#03060f33),url(img/ribbon.jpg) 50% 45%/cover;transform:scaleX(1);-webkit-mask:linear-gradient(#000 35%,#0000);mask:linear-gradient(#000 35%,#0000)}
+.mast p{margin:14px 0 0;max-width:62ch;color:var(--soft)}.mast .crumb{margin:0 0 18px;font-size:16px}.mast .crumb a{color:inherit}
+h1{margin:0;max-width:20ch;font-weight:600;font-size:clamp(36px,5.4vw,62px);line-height:1.08;letter-spacing:-.03em;text-wrap:balance}h1:lang(zh){letter-spacing:0}
+.mast .sum{font-size:20px;color:#eef4ff}
+.doc{padding:0 var(--in) 84px}.doc>*{max-width:74ch}
+h2{margin:52px 0 10px;font-weight:600;font-size:26px;line-height:1.25;letter-spacing:-.01em}h3{margin:28px 0 6px;font-weight:600;font-size:19px}.doc>h2:first-child{margin-top:0}
+p{margin:12px 0}ul{margin:12px 0;padding-left:22px}li{margin:8px 0}li::marker{color:var(--accent)}
+.muted,.scope{color:var(--soft)}.lead{font-size:19px}code{font-size:.92em}section{scroll-margin-top:96px}
+.doc .table{max-width:none;overflow-x:auto;margin:18px 0}table{width:100%;min-width:600px;border-collapse:collapse}th,td{padding:12px 16px 12px 0;border-bottom:1px solid #22304f;text-align:left;vertical-align:top;font-size:16px;line-height:1.55}td:first-child{width:46%}
+.two{display:grid;grid-template-columns:minmax(0,74ch) 1fr;gap:72px;align-items:start}.doc .two{max-width:none}
+.toc{position:sticky;top:104px;justify-self:end;width:min(280px,100%);padding:20px 22px;border-radius:24px;background:#a9c8ff14;box-shadow:inset 0 0 0 1px var(--edge);font-size:16px;line-height:1.45}.toc a{display:block;padding:7px 0;color:var(--soft);text-decoration:none}.toc a:hover{color:#fff}
+.mail{margin:18px 0;padding:20px 24px;border-radius:24px;background:#a9c8ff14;box-shadow:inset 0 0 0 1px var(--edge)}.mail a{font-size:20px;font-weight:600;overflow-wrap:anywhere}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:52px}
+body>footer{padding:36px var(--in) 48px;box-shadow:inset 0 1px 0 var(--edge);color:var(--soft);font-size:16px}body>footer nav{display:flex;flex-wrap:wrap;gap:8px 26px}body>footer a{color:inherit;text-decoration:none}body>footer a:hover{color:#fff}body>footer p{margin:18px 0 0}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}.toc{display:none}}
+@media(max-width:720px){body>header{gap:14px}body>header nav{display:none}body{font-size:17px}.mast::before{background:linear-gradient(#03060f99,#03060f66),url(img/ribbon.jpg) 30% 45%/cover}h2{font-size:23px;margin-top:42px}.go .btn{flex:1 1 100%}}
+@media print{body>header,.toc,.go,body>footer nav,.mast::before{display:none}body{color:#000;background:#fff}p,.mast p,.mast .sum{color:#000}}

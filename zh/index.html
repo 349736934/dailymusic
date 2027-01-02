@@ -50,10 +50,42 @@ header nav{display:flex;gap:26px;margin-left:auto}header nav a{font-size:16px;te
 </style>
 <header class="glass">
   <a href="#top"><img src="../img/dm.png" alt="" width="27" height="18">Daily Music</a>
-  <nav><a href="#effects" data-zh="视觉效果" data-en="Effects">视觉效果</a><a href="#app" data-zh="应用功能" data-en="The app">应用功能</a><a href="../web/index.html" data-zh="网页版" data-en="Web version">网页版</a><a href="#faq" data-zh="常见问题" data-en="Questions">常见问题</a></nav>
+  <nav><a href="#effects" data-zh="视觉效果" data-en="Effects">视觉效果</a><a href="#app" data-zh="应用功能" data-en="The app">应用功能</a><a href="../web/index.html" data-zh="网页版" data-en="Web version">网页版</a><a href="#faq" data-zh="常见问题" data-en="Questions">常见问题</a><a href="terms.html" data-link="terms" data-zh="版权" data-en="Copyright">版权</a></nav>
   <button id="lang" type="button">简体中文</button>
-  <a class="btn" href="#download" data-zh="下载" data-en="Download">下载</a>
+  <a class="btn" href="#download" aria-haspopup="dialog" data-zh="下载" data-en="Download">下载</a>
 </header>
+
+<style>
+html:has(#dl[open]){overflow:hidden}header nav a{white-space:nowrap}@media(max-width:900px){header nav{display:none}#lang{margin-left:auto}}
+#dl{width:min(860px,calc(100% - 28px));max-height:calc(100dvh - 28px);margin:auto;padding:36px 36px 28px;border:0;border-radius:36px;overflow:auto;overscroll-behavior:contain;color:#fff;
+ background:linear-gradient(180deg,#a9c8ff2e,#a9c8ff14),#0a1630c7;-webkit-backdrop-filter:blur(44px) saturate(1.3);backdrop-filter:blur(44px) saturate(1.3);box-shadow:inset 0 0 0 1px var(--edge),inset 0 1px 0 #d6e6ff80,0 40px 120px #000000a6,0 0 140px #2f74f052}
+#dl::backdrop{background:#02050db8;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#dl>div:first-child{display:flex;align-items:flex-start;gap:20px}#dl h2{font-size:clamp(30px,4vw,42px)}#dl h2+p{margin-top:8px;color:var(--soft)}
+#dl .x{flex:none;margin:-8px -8px 0 auto;width:48px;height:48px;border:0;border-radius:24px;background:#a9c8ff26;cursor:pointer;display:grid;place-items:center}#dl .x:hover{background:#ffffff33}
+#dl .two{display:grid;grid-template-columns:3fr 2fr;gap:14px;margin-top:28px}
+#dl .two a{display:flex;flex-direction:column;align-items:flex-start;min-height:232px;padding:24px;border-radius:26px;text-decoration:none;background:#a9c8ff1c;box-shadow:inset 0 0 0 1px var(--edge)}
+#dl .two a:hover{box-shadow:inset 0 0 0 2px #a9c8ffa6}#dl .two .c{background:linear-gradient(90deg,#040a1ae0 20%,#040a1a5c),url(../img/ribbon.jpg) 30% 60%/cover}
+#dl b{font-weight:600;font-size:27px;letter-spacing:-.02em}#dl .two p{margin:6px 0 22px;color:#e1ebffe0;max-width:34ch}#dl .two .btn{margin-top:auto;min-height:48px;padding:0 22px}#dl .two a:hover .btn:not(.alt){background:var(--sung)}#dl .two a:hover .alt{background:#a9c8ff42}
+#dl ul{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}#dl li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 6px 6px 20px;border-radius:25px;box-shadow:inset 0 0 0 1px var(--edge);font-weight:600}
+#dl li .btn{min-height:38px;padding:0 14px;border-radius:19px;font-size:15px}#dl li [aria-disabled]{background:none;box-shadow:none;font-weight:400}
+#dl .end{margin-top:22px;font-size:15px;color:var(--soft)}#dl .end a{color:#a9cdff}
+@media(max-width:720px){#dl{padding:26px 18px 22px;border-radius:30px}#dl>div:first-child{padding-left:6px}#dl .two,#dl ul{grid-template-columns:minmax(0,1fr);gap:10px}#dl .two{margin-top:20px}#dl .two a{min-height:0;padding:20px}#dl .two p{margin-bottom:16px}#dl .two .btn{width:100%}#dl .end{padding:0 6px}}
+.phone #dl .w .btn{background:#eaf2ff;color:#071331;box-shadow:none}.phone #dl .c .btn{background:#a9c8ff33;color:#fff;box-shadow:inset 0 0 0 1px #a9c8ff59}
+@media(prefers-reduced-motion:no-preference){#dl,#dl::backdrop{transition:opacity .28s,transform .34s cubic-bezier(.2,.8,.2,1),overlay .3s allow-discrete,display .3s allow-discrete;opacity:0}#dl{transform:translateY(-18px) scale(.97);transform-origin:80% 0}#dl[open],#dl[open]::backdrop{opacity:1}#dl[open]{transform:none}@starting-style{#dl[open],#dl[open]::backdrop{opacity:0}#dl[open]{transform:translateY(-18px) scale(.97)}}}
+</style>
+<dialog id="dl" aria-labelledby="dlh">
+  <div><div><h2 id="dlh" data-zh="下载 Daily Music" data-en="Get Daily Music">下载 Daily Music</h2><p data-zh="免费。每个选项都会在新标签页中打开。" data-en="Free. Each choice opens in a new tab.">免费。每个选项都会在新标签页中打开。</p></div><button class="x" type="button" aria-label="Close"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m3 3 12 12M15 3 3 15"/></svg></button></div>
+  <div class="two">
+    <a class="c" data-link="chrome"><b>Chrome</b><p data-zh="播放自己的文件，带视觉效果、歌词和自动字幕。应用商店里的名称可能仍是 MineRadio Local。" data-en="Your own files with visuals, lyrics and automatic captions. The store may still call it MineRadio Local.">播放自己的文件，带视觉效果、歌词和自动字幕。应用商店里的名称可能仍是 MineRadio Local。</p><span class="btn" data-zh="添加到 Chrome" data-en="Add to Chrome">添加到 Chrome</span></a>
+    <a class="w" href="../web/index.html"><b data-zh="网页版" data-en="Web version">网页版</b><p data-zh="不用安装，手机也可以。" data-en="Nothing to install, and it works on a phone too.">不用安装，手机也可以。</p><span class="btn alt" data-zh="在浏览器中打开" data-en="Open in your browser">在浏览器中打开</span></a>
+  </div>
+  <ul>
+    <li>Mac<a class="btn" data-link="mac" data-on="Download" data-on-zh="下载" data-zh="即将推出" data-en="Coming soon">即将推出</a></li>
+    <li>Windows<a class="btn" data-link="windows" data-on="Download" data-on-zh="下载" data-zh="即将推出" data-en="Coming soon">即将推出</a></li>
+    <li>iPhone<a class="btn" data-link="iphone" data-on="App Store" data-on-zh="App Store" data-zh="即将推出" data-en="Coming soon">即将推出</a></li>
+  </ul>
+  <p class="end"><span data-zh="下载前请阅读" data-en="Before you download, read the">下载前请阅读</span> <a href="terms.html" data-link="terms" target="_blank" rel="noopener" data-zh="版权与声明" data-en="copyright notice and disclaimer">版权与声明</a><span data-zh="。" data-en=".">。</span></p>
+</dialog>
 
 <style>
 #top{height:100svh;min-height:620px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:90px 14px 26px;text-align:center}
@@ -195,7 +227,7 @@ footer .c{font-size:15px}@media(max-width:760px){.cr{columns:1}footer .hd a:firs
 </section>
 
 <footer id="credits">
-  <div class="hd"><img src="../img/dm.png" alt="Daily Music" width="52" height="34"><a data-link="support" data-zh="支持" data-en="Support">支持</a><a data-link="privacy" data-zh="隐私政策（Mac）" data-en="Privacy (Mac)">隐私政策（Mac）</a><a data-link="privacyChrome" data-zh="隐私政策（Chrome）" data-en="Privacy (Chrome)">隐私政策（Chrome）</a><a data-link="privacyWeb" data-zh="隐私政策（网页版）" data-en="Privacy (web version)">隐私政策（网页版）</a><a href="#top" data-zh="回到顶部" data-en="Back to top">回到顶部</a></div>
+  <div class="hd"><img src="../img/dm.png" alt="Daily Music" width="52" height="34"><a href="terms.html" data-link="terms" data-zh="版权与声明" data-en="Copyright and disclaimer">版权与声明</a><a data-link="support" data-zh="支持" data-en="Support">支持</a><a data-link="privacy" data-zh="隐私政策（Mac）" data-en="Privacy (Mac)">隐私政策（Mac）</a><a data-link="privacyChrome" data-zh="隐私政策（Chrome）" data-en="Privacy (Chrome)">隐私政策（Chrome）</a><a data-link="privacyWeb" data-zh="隐私政策（网页版）" data-en="Privacy (web version)">隐私政策（网页版）</a><a href="#top" data-zh="回到顶部" data-en="Back to top">回到顶部</a></div>
   <div class="cr">
     <section><h3 data-zh="基于 MineRadio" data-en="Built on MineRadio">基于 MineRadio</h3>
       <p data-zh="Daily Music 是开源播放器 MineRadio 的修改版。MineRadio 版权所有 © 2026 XxHuberrr。粒子视觉、歌词舞台和 3D 歌单架大多来自该项目。感谢 emily 对早期视觉和 Emily Cover 效果的贡献。" data-en="Daily Music is a modified version of the open source player MineRadio, © 2026 XxHuberrr. Most of the particle visuals, the lyric stage and the 3D playlist shelf come from that project. Thanks to emily for the early visual ideas and the Emily Cover effect.">Daily Music 是开源播放器 MineRadio 的修改版。MineRadio 版权所有 © 2026 XxHuberrr。粒子视觉、歌词舞台和 3D 歌单架大多来自该项目。感谢 emily 对早期视觉和 Emily Cover 效果的贡献。</p>
@@ -212,7 +244,7 @@ footer .c{font-size:15px}@media(max-width:760px){.cr{columns:1}footer .hd a:firs
     <section><h3 data-zh="商标" data-en="Trademarks">商标</h3>
       <p data-zh="Apple、Apple Music、App Store、iPhone、Mac 和 macOS 是 Apple Inc. 的商标。Google、Chrome 和 Google 云端硬盘是 Google LLC 的商标。Spotify 是 Spotify AB 的商标。其他名称归各自所有者所有。Daily Music 是独立应用，与上述公司没有关联，也未获其背书。" data-en="Apple, Apple Music, App Store, iPhone, Mac and macOS are trademarks of Apple Inc. Google, Chrome and Google Drive are trademarks of Google LLC. Spotify is a trademark of Spotify AB. Other names belong to their owners. Daily Music is independent, and isn&#x27;t affiliated with or endorsed by any of them.">Apple、Apple Music、App Store、iPhone、Mac 和 macOS 是 Apple Inc. 的商标。Google、Chrome 和 Google 云端硬盘是 Google LLC 的商标。Spotify 是 Spotify AB 的商标。其他名称归各自所有者所有。Daily Music 是独立应用，与上述公司没有关联，也未获其背书。</p></section>
   </div>
-  <p class="c">© 2026 YAN CHAO ZHUANG</p>
+  <p class="c">© 2026–2027 YAN CHAO ZHUANG</p>
   <p class="c" style="color:var(--soft);margin-top:6px" data-zh="请只从本网站和 Chrome 应用商店获取 Daily Music。" data-en="Only get Daily Music from this site and the Chrome Web Store.">请只从本网站和 Chrome 应用商店获取 Daily Music。</p>
 </footer>
 </div>
@@ -228,6 +260,7 @@ const LINKS={
   iphone:'',
   support:'../support.html',
   privacy:'../privacy.html',
+  terms:'../terms.html',termsZh:'terms.html',
   privacyChrome:'../chrome-privacy.html',privacyWeb:'../web-privacy.html',
   source:'https://github.com/349736934/dailymusic/tree/chrome-v1.6.4'   // source code of the Chrome extension
 };
@@ -247,7 +280,13 @@ const FX=[
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,tall=matchMedia('(max-aspect-ratio:4/5)');
 for(const a of $$('[data-link]')){const u=LINKS[a.dataset.link];if(u){a.href=u;if(a.dataset.on){a.textContent=a.dataset.onZh;a.dataset.en=a.dataset.on;a.dataset.zh=a.dataset.onZh}}else a.setAttribute('aria-disabled','true')}
-for(const e of $$('[data-opt]')){const u=LINKS[e.dataset.opt];if(u){e.hidden=false;$('a',e).href=u}}
+for(const a of $$('a[href^="http"],a[href*="web/index"]')){a.target='_blank';a.rel='noopener'}   // the site stays open behind whatever is chosen
+for(const e of $$('[data-opt]')){const u=LINKS[e.dataset.opt];if(u){e.hidden=false;Object.assign($('a',e),{href:u,target:'_blank',rel:'noopener'})}}
+
+/* download panel, above everything else on the page */
+const dl=$('#dl'),openDl=()=>{if(!dl.open)dl.showModal()};
+if(dl.showModal){for(const a of $$('a[href="#download"]'))a.onclick=e=>{e.preventDefault();openDl()};if(location.hash==='#get')openDl()}
+$('.x',dl).onclick=()=>dl.close();dl.onclick=e=>{const b=dl.getBoundingClientRect();if(e.target===dl&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))dl.close()};
 
 /* background stage: Daily Music's visual engine runs in live/app, stills stand in until it's ready */
 const ID={hero:0,cover:0,tree:'tree',planet:2,topography:7,tunnel:1,vinyl:4,skull:6,workshop:8,galaxy:5,void:3};
@@ -292,11 +331,11 @@ tour.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'
 
 /* this device */
 const mac=/Mac/.test(navigator.platform),phone=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||(mac&&navigator.maxTouchPoints>1);
-document.documentElement.classList.add(phone?'phone':'desk');if(mac&&!phone)$('#keys').textContent='⌘ Shift M';
+document.documentElement.classList.add(phone?'phone':'desk');if(mac&&!phone)$('#keys').textContent='⌘ Shift M';if(phone)$('.two',dl).prepend($('.two .w',dl));   // Chrome extensions need a computer
 
 /* language */
 const T=$$('[data-zh]'),lang=$('#lang');for(const e of T)e.dataset.en??=e.textContent;
-function setLang(v){zh=v;document.documentElement.lang=v?'zh-CN':'en';for(const e of T)e.textContent=v?e.dataset.zh:e.dataset.en;for(const e of $$('[data-zh-src]')){e.dataset.enSrc??=e.getAttribute('src');const u=v?e.dataset.zhSrc:e.dataset.enSrc;if(e.getAttribute('src')!==u)e.src=u}for(const a of $$('a[href*="web/index"]')){const q=[v&&'lang=zh',/apple=1/.test(a.href)&&'apple=1'].filter(Boolean).join('&');a.href=a.getAttribute('href').replace(/web\/.*/,'web/index.html'+(q&&'?'+q))};R.forEach((b,i)=>{b.title=FX[i][v?2:1];b.setAttribute('aria-label',b.title)});lang.textContent=v?'English':'简体中文';say();try{localStorage.setItem('dm-lang',v?'zh':'en')}catch{}}
+function setLang(v){zh=v;document.documentElement.lang=v?'zh-CN':'en';for(const e of T)e.textContent=v?e.dataset.zh:e.dataset.en;for(const e of $$('[data-zh-src]')){e.dataset.enSrc??=e.getAttribute('src');const u=v?e.dataset.zhSrc:e.dataset.enSrc;if(e.getAttribute('src')!==u)e.src=u}for(const a of $$('a[href*="web/index"]')){const q=[v&&'lang=zh',/apple=1/.test(a.href)&&'apple=1'].filter(Boolean).join('&');a.href=a.getAttribute('href').replace(/web\/.*/,'web/index.html'+(q&&'?'+q))};R.forEach((b,i)=>{b.title=FX[i][v?2:1];b.setAttribute('aria-label',b.title)});lang.textContent=v?'English':'简体中文';$('.x',dl).setAttribute('aria-label',v?'关闭':'Close');for(const a of $$('[data-link=terms]'))a.href=v?LINKS.termsZh:LINKS.terms;say();try{localStorage.setItem('dm-lang',v?'zh':'en')}catch{}}
 let s='';try{s=localStorage.getItem('dm-lang')||''}catch{}
 lang.onclick=()=>setLang(!zh);setLang(true);onScroll();
 }

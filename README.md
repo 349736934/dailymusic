@@ -18,7 +18,7 @@
 
 ## Help and privacy
 
-[Support](https://349736934.github.io/dailymusic/support.html) | [Privacy (Chrome)](https://349736934.github.io/dailymusic/chrome-privacy.html) | [Privacy (web version)](https://349736934.github.io/dailymusic/web-privacy.html) | [Privacy (Mac)](https://349736934.github.io/dailymusic/privacy.html)
+[Copyright and disclaimer](https://349736934.github.io/dailymusic/terms.html) | [版权与声明](https://349736934.github.io/dailymusic/zh/terms.html) | [Support](https://349736934.github.io/dailymusic/support.html) | [Privacy (Chrome)](https://349736934.github.io/dailymusic/chrome-privacy.html) | [Privacy (web version)](https://349736934.github.io/dailymusic/web-privacy.html) | [Privacy (Mac)](https://349736934.github.io/dailymusic/privacy.html)
 
 ## Credits and licence
 
